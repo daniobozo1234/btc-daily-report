@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Podsumowanie tygodnia</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --text: #1d1d1f;
+      --secondary: #6e6e73;
+      --hairline: rgba(0, 0, 0, 0.08);
+      --blue: #0071e3;
+      --green: #34c759;
+      --red: #ff3b30;
+      --orange: #ff9f0a;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.47;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 40px 20px 72px; }
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.022em;
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.016em;
+      margin: 40px 0 14px;
+      padding: 0;
+      border: none;
+    }
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 22px 0 10px;
+      color: var(--text);
+    }
+    .muted { color: var(--secondary); font-size: 0.92rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 16px 16px 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi b {
+      display: block;
+      margin-top: 6px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .kpi span {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    ul { padding-left: 1.15rem; margin: 0.4rem 0 0; }
+    li { margin: 0.85rem 0; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img.chart {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .btn {
+      display: inline-block;
+      margin: 10px 10px 10px 0;
+      padding: 11px 18px;
+      background: var(--text);
+      color: #fff !important;
+      text-decoration: none !important;
+      border-radius: 980px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .btn:hover { opacity: 0.88; }
+    .src { font-size: 0.86rem; color: var(--secondary); }
+    .article-title { font-weight: 600; }
+    .article-sum {
+      display: block;
+      margin-top: 6px;
+      color: var(--text);
+      font-size: 0.98rem;
+      line-height: 1.5;
+      opacity: 0.92;
+    }
+    .note {
+      background: rgba(0, 113, 227, 0.06);
+      border: 1px solid rgba(0, 113, 227, 0.14);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text);
+      padding: 5px 11px;
+      margin: 3px 5px 3px 0;
+      border-radius: 980px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .outlook {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 18px 18px 14px;
+      margin: 12px 0;
+      box-shadow: var(--shadow);
+    }
+    .outlook h3 { margin-top: 0; }
+    .outlook p { margin: 0.45rem 0 0.7rem; }
+    table.econ-cal {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin: 8px 0 18px;
+    }
+    table.econ-cal th, table.econ-cal td {
+      padding: 10px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: top;
+    }
+    table.econ-cal th {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(0,0,0,0.03);
+    }
+    table.econ-cal tr:last-child td { border-bottom: none; }
+    .impact-high { color: var(--red); font-weight: 600; }
+    .impact-medium { color: var(--orange); font-weight: 600; }
+    .impact-low { color: var(--secondary); font-weight: 500; }
+    .cal-num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .thread { margin: 0.75rem 0 1.05rem; }
+    .thread .label { font-weight: 600; }
+    .trend-up { color: var(--green); font-weight: 600; }
+    .trend-down { color: var(--red); font-weight: 600; }
+    .trend-side { color: var(--orange); font-weight: 600; }
+    #tv-widget, #tv-widget-eth {
+      width: 100%;
+      height: 520px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    table.top10 { font-size: 0.88rem; }
+    table.top10 td.num { text-align: right; white-space: nowrap; }
+    table.etf {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    table.etf th, table.etf td {
+      border-bottom: 1px solid var(--hairline);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    table.etf tr:last-child td { border-bottom: none; }
+    table.etf th {
+      background: rgba(0, 0, 0, 0.02);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Podsumowanie tygodnia</h1>
+    <p class="muted">Wygenerowano: 2026-12-06T06:46:15+01:00 · <a href="archiwum.html">archiwum dni</a></p>
+    
+    <p class="note">Zakres analizy: <b>30.11.2026</b> → <b>06.12.2026</b> (Podsumowanie tygodnia). To osobne podsumowanie okresu — nie kopia raportu dziennego.</p>
+    
+
+    
+    <p class="muted">AI: groq / qwen/qwen3.8-27b</p>
+    
+
+    
+    
+    <h2>Trajektoria okresu</h2>
+    <div class="grid">
+      <div class="kpi"><span>BTC start</span><b>60 416.00</b></div>
+      <div class="kpi"><span>BTC koniec</span><b>44 110.00</b></div>
+      <div class="kpi"><span>BTC min</span><b>41 034.00</b></div>
+      <div class="kpi"><span>BTC max</span><b>61 407.00</b></div>
+      <div class="kpi"><span>BTC zmiana w okresie</span><b>-26.99%</b></div>
+      <div class="kpi"><span>ETH zmiana w okresie</span><b>-16.58%</b></div>
+    </div>
+    
+    <div class="outlook"><p>Tydzień przyniósł gwałtowny i bolesny spadek cen, z Bitcoinem tracącym blisko 27% wartości od poziomu 60 416 USD do 44 110 USD. Cena BTC testowała lokalne maksimum 61 407 USD na początku okresu, by następnie ulec presji sprzedażowej i spaść poniżej psychologicznej bariery 42 000 USD, zamykając tydzień w strefie 44 000 USD. Ethereum również zanotowało znaczące osłabienie, tracąc około 16,6% i spadając z 1 667 USD do 1 391 USD. Dynamika spadków była szczególnie ostra w drugiej połowie tygodnia, co potwierdza silny trend niedźwiedzi.</p></div>
+    
+    
+
+    <h2>Cena na koniec okresu</h2>
+    <h3>Bitcoin (BTC)</h3>
+    <div class="grid">
+      <div class="kpi"><span>BTC / USD</span><b>44 010.00</b></div>
+      <div class="kpi"><span>BTC / EUR</span><b>40 645.00</b></div>
+      <div class="kpi"><span>BTC / PLN</span><b>180 840.00</b></div>
+      <div class="kpi"><span>USD/PLN (NBP)</span><b>4.1175</b></div>
+      <div class="kpi"><span>EUR/PLN (NBP)</span><b>4.4490</b></div>
+    </div>
+    <p class="muted" style="margin-top:12px">Zmiana <b>ceny BTC względem USD</b>:</p>
+    <div class="grid">
+      <div class="kpi"><span>BTC vs USD — 24h</span><b>-1.13%</b></div>
+      <div class="kpi"><span>BTC vs USD — 7 dni</span><b>-25.77%</b></div>
+      <div class="kpi"><span>BTC vs USD — 30 dni</span><b>-41.87%</b></div>
+    </div>
+
+    <h3>Ethereum (ETH)</h3>
+    <div class="grid">
+      <div class="kpi"><span>ETH / USD</span><b>1 388.42</b></div>
+      <div class="kpi"><span>ETH / EUR</span><b>1 282.25</b></div>
+      <div class="kpi"><span>ETH / PLN</span><b>5 705.05</b></div>
+    </div>
+    <p class="muted" style="margin-top:12px">Zmiana <b>ceny ETH względem USD</b>:</p>
+    <div class="grid">
+      <div class="kpi"><span>ETH vs USD — 24h</span><b>-1.03%</b></div>
+      <div class="kpi"><span>ETH vs USD — 7 dni</span><b>-15.47%</b></div>
+      <div class="kpi"><span>ETH vs USD — 30 dni</span><b>-37.77%</b></div>
+    </div>
+
+    <h2>Wskaźniki</h2>
+    <h3>Wspólne / makro</h3>
+    <div class="grid">
+      <div class="kpi"><span>Fear &amp; Greed</span><b>8 (Extreme Fear)</b></div>
+      <div class="kpi"><span>US 10Y</span><b>5.02%</b></div>
+      <div class="kpi"><span>Hashrate BTC</span><b>973.73 EH/s</b></div>
+      <div class="kpi"><span>Halving — bloki pozostałe</span><b>71024</b></div>
+      <div class="kpi"><span>Halving — ok. dni / data</span><b>493 dni · 2028-04-12</b></div>
+    </div>
+    <p class="src">Następny halving przy bloku 1050000. Zostało 71024 bloków (~493 dni, ok. 2028-04-12). Obecna wysokość: 978976.</p>
+
+    <h3>Bitcoin</h3>
+    <div class="grid">
+      <div class="kpi"><span>Volume 24h (USD)</span><b>73 856 603 047</b></div>
+      <div class="kpi"><span>Market cap (USD)</span><b>885 487 725 738</b></div>
+      <div class="kpi"><span>Dominacja BTC</span><b>52.99%</b></div>
+    </div>
+
+    <h3>Ethereum</h3>
+    <div class="grid">
+      <div class="kpi"><span>Volume 24h (USD)</span><b>31 993 811 199</b></div>
+      <div class="kpi"><span>Market cap (USD)</span><b>169 775 288 635</b></div>
+      <div class="kpi"><span>Dominacja ETH</span><b>10.16%</b></div>
+    </div>
+
+    
+    <h2>Top 10 kryptowalut (CoinGecko)</h2>
+    <p class="muted">Ranking wg kapitalizacji rynkowej — cena, zmiany 24h/7d, market cap, wolumen (jak na CoinGecko).</p>
+    <table class="etf top10">
+      <tr>
+        <th>#</th><th>Nazwa</th><th>Cena USD</th><th>24h</th><th>7d</th><th>Market cap</th><th>Vol 24h</th>
+      </tr>
+      
+      <tr>
+        <td>1</td>
+        <td><b>BTC</b> · Bitcoin</td>
+        <td class="num">44 010.00</td>
+        <td class="num neg">-1.16%</td>
+        <td class="num neg">-25.74%</td>
+        <td class="num">885 246 880 908</td>
+        <td class="num">73 856 603 047</td>
+      </tr>
+      
+      <tr>
+        <td>2</td>
+        <td><b>USDT</b> · Tether</td>
+        <td class="num">1.00</td>
+        <td class="num pos">+0.03%</td>
+        <td class="num neg">-0.02%</td>
+        <td class="num">172 532 425 069</td>
+        <td class="num">106 474 088 827</td>
+      </tr>
+      
+      <tr>
+        <td>3</td>
+        <td><b>ETH</b> · Ethereum</td>
+        <td class="num">1 388.42</td>
+        <td class="num neg">-1.09%</td>
+        <td class="num neg">-15.33%</td>
+        <td class="num">169 759 688 940</td>
+        <td class="num">31 993 811 199</td>
+      </tr>
+      
+      <tr>
+        <td>4</td>
+        <td><b>USDC</b> · USDC</td>
+        <td class="num">1.00</td>
+        <td class="num neg">-0.00%</td>
+        <td class="num neg">-0.03%</td>
+        <td class="num">68 774 077 211</td>
+        <td class="num">24 349 711 668</td>
+      </tr>
+      
+      <tr>
+        <td>5</td>
+        <td><b>BNB</b> · BNB</td>
+        <td class="num">437.85</td>
+        <td class="num neg">-0.28%</td>
+        <td class="num neg">-20.28%</td>
+        <td class="num">57 571 522 763</td>
+        <td class="num">1 450 278 201</td>
+      </tr>
+      
+      <tr>
+        <td>6</td>
+        <td><b>XRP</b> · XRP</td>
+        <td class="num">0.74</td>
+        <td class="num pos">+0.70%</td>
+        <td class="num neg">-20.87%</td>
+        <td class="num">47 111 926 156</td>
+        <td class="num">3 195 705 803</td>
+      </tr>
+      
+      <tr>
+        <td>7</td>
+        <td><b>SOL</b> · Solana</td>
+        <td class="num">58.87</td>
+        <td class="num pos">+2.59%</td>
+        <td class="num neg">-16.50%</td>
+        <td class="num">34 903 447 806</td>
+        <td class="num">6 697 059 935</td>
+      </tr>
+      
+      <tr>
+        <td>8</td>
+        <td><b>FIGR_HELOC</b> · Figure Heloc</td>
+        <td class="num">1.06</td>
+        <td class="num pos">+2.19%</td>
+        <td class="num pos">+0.21%</td>
+        <td class="num">29 526 358 398</td>
+        <td class="num">3 667 679</td>
+      </tr>
+      
+      <tr>
+        <td>9</td>
+        <td><b>TRX</b> · TRON</td>
+        <td class="num">0.26</td>
+        <td class="num neg">-0.88%</td>
+        <td class="num neg">-14.06%</td>
+        <td class="num">24 457 228 037</td>
+        <td class="num">592 413 849</td>
+      </tr>
+      
+      <tr>
+        <td>10</td>
+        <td><b>HYPE</b> · Hyperliquid</td>
+        <td class="num">60.09</td>
+        <td class="num pos">+0.53%</td>
+        <td class="num neg">-2.46%</td>
+        <td class="num">14 274 145 307</td>
+        <td class="num">1 713 808 679</td>
+      </tr>
+      
+    </table>
+    
+
+    <h2>ETF BTC — zakupy / sprzedaż</h2>
+    <p class="muted">Źródło aktualne: XOOMAR (holdings emitentów). Zielone = napływ, czerwone = odpływ. Wykres: dni + tygodnie.</p>
+    
+    
+    <h3>Rozbicie ostatniego dnia (2026-12-04)</h3>
+    <table class="etf">
+      <tr><th>Ticker</th><th>Emitent</th><th>Flow (mln USD)</th></tr>
+      
+      <tr>
+        <td>ARKB</td>
+        <td>ARK 21Shares</td>
+        <td class="neg">-4.03</td>
+      </tr>
+      
+      <tr>
+        <td>BITB</td>
+        <td>Bitwise</td>
+        <td class="neg">-9.49</td>
+      </tr>
+      
+    </table>
+    
+    <p class="src">XOOMAR (darmowe API, dane z plików holdings emitentów): ostatni dzień 2026-12-04, suma IBIT+BITB+ARKB… ≈ -13.5 mln USD. Rozbicie dnia: ARKB -4.0m, BITB -9.5m. Źródło: https://xoomar.com/markets/api/etf-flows</p>
+
+    
+    <h2>Przepływy — kontekst na koniec okresu</h2>
+    <p class="muted">Skrót netflow (snapshot). Pełna interpretacja okresu jest w sekcji AI — nie kopiujemy tu raportu dziennego.</p>
+    <div class="grid">
+      <div class="kpi"><span>Net 24h</span><b>+7849.8 BTC</b></div>
+      <div class="kpi"><span>Net 7d</span><b>+32220.0 BTC</b></div>
+      <div class="kpi"><span>Bias 24h</span><b>napływ na giełdy (często presja sprzedaży)</b></div>
+      <div class="kpi"><span>Bias 7d</span><b>napływ na giełdy (często presja sprzedaży)</b></div>
+    </div>
+    <p class="src">Netflow giełdowy BTC (CryptoDataAPI): 24h +7849.8 BTC, 7d +32220.0 BTC. Plus = napływ NA giełdy; minus = odpływ Z giełd. Bias 24h: napływ na giełdy (często presja sprzedaży). Bias 7d: napływ na giełdy (często presja sprzedaży).</p>
+    
+
+    <h2>Wykres BTC</h2>
+    <p class="muted">TradingView — okresy i wskaźniki przełączasz w widgetcie.</p>
+    <div id="tv-widget"></div>
+    <p>
+      <a class="btn" href="https://www.tradingview.com/chart/?symbol=BITSTAMP%3ABTCUSD" target="_blank" rel="noopener">Otwórz TradingView BTC</a>
+    </p>
+
+    <h2>Wykres ETH</h2>
+    <p class="muted">TradingView — okresy i wskaźniki przełączasz w widgetcie.</p>
+    <div id="tv-widget-eth"></div>
+    <p>
+      <a class="btn" href="https://www.tradingview.com/chart/?symbol=BITSTAMP%3AETHUSD" target="_blank" rel="noopener">Otwórz TradingView ETH</a>
+    </p>
+
+    <h2>Podsumowanie tygodnia — analiza AI</h2>
+    
+    <p><b>Katastrofa kwantowa i AI: BTC traci 27% w tydzień, rynek w panice</b></p>
+    
+
+    
+    <div class="outlook">
+      <h3>Kluczowe wydarzenia okresu</h3>
+      
+      <div class="thread">
+        <div class="label">• Start tygodnia: Stabilizacja i neutralne nastroje <span class="muted">(30.11.2026)</span></div>
+        <div>Tydzień rozpoczął się przy cenie BTC ok. 60 400 USD. Raporty TradingView wskazywały na brak zmian w holdingach i stabilny wskaźnik amplifikacji (79.8%), co sugerowało, że rynek był jeszcze w fazie konsolidacji przed nadchodzącym szturmem.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Eksplodowanie FUD dotyczącego migracji kwantowej <span class="muted">(01-02.12.2026)</span></div>
+        <div>Rozpoczęła się intensywna debata techniczna i medialna na temat kosztów migracji Bitcoina do kryptografii odpornej na ataki kwantowe. Obawy o pojemność bloków i wzrost opłat zaczęły podważać fundamenty technologiczne sieci, wywołując pierwsze silne ruchy spadkowe.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Potwierdzenie słabości kryptografii przez OpenAI i Anthropic <span class="muted">(03-04.12.2026)</span></div>
+        <div>Laboratoria AI ujawniły, że ich modele wykryły słabe punkty w obecnym standardzie kryptografii internetowej. Choć NSA ostrzegała wcześniej, to oficjalne przyznanie się przez gigantów AI do tych odkryć stało się katalizatorem masowej paniki i przyspieszyło wyprzedaż aktywów.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Kiyosaki sprzedaje wszystko, a rynek traci 14% w ciągu dnia <span class="muted">(04.12.2026)</span></div>
+        <div>Robert Kiyosaki ogłosił całkowitą sprzedaż kryptowalut, motywując to ryzykiem hakerskim ze strony AI. Tego samego dnia BTC spadło o 14% do ok. 45 358 USD, a CryptoPotato odnotowało załamanie ceny do 50 000 USD na tle &#39;kwantowego FUD&#39;. Był to moment przełomowy dla sentymentu.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Masowe likwidacje na Morpho i spadek poniżej 42 000 USD <span class="muted">(05.12.2026)</span></div>
+        <div>Spadek ceny poniżej 48 000 USD wywołał lawinę likwidacji na platformie Morpho (5 750 portfeli, 118 mln USD w cbBTC). Bitcoin zszedł poniżej 42 000 USD, co potwierdziło scenariusz głębokiej korekty. Fear &amp; Greed Index spadł do 8 (Ekstremalny Strach).</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Finał: BTC na 41 000 USD i dyskusja o cyklu 4-letnim <span class="muted">(06.12.2026)</span></div>
+        <div>Tydzień zakończył się z BTC na poziomie ok. 44 110 USD (min. 41 034 USD), co oznacza spadek o niemal 27% w 7 dni. Rynek zaczął analiz</div>
+      </div>
+      
+    </div>
+    
+
+    
+
+    
+
+    
+    <div class="outlook">
+      <h3>Obraz rynku</h3>
+      <p>Rynek kryptowalut pogrążył się w stanie ekstremalnego strachu (Fear &amp; Greed Index na poziomie 8), co odzwierciedla panikę inwestorów detalicznych i instytucjonalnych. Dominacja Bitcoina utrzymała się na poziomie około 53%, sugerując, że kapitał nie ucieka do altcoinów, lecz rynek jako całość traci na wartości. Negatywne przepływy w ETF-ach oraz masowe likwidacje pozycji dźwigniowych (m.in. 118 mln USD w cbBTC na Morpho) pogłębiły zjazd cenowy. Sytuację eskalowały doniesienia o słabościach w kryptografii wykrytych przez modele AI oraz spekulacje dotyczące kosztów migracji do kryptografii kwantowej, co wywołało silny FUD (Fear, Uncertainty, Doubt).</p>
+    </div>
+    
+
+    
+    <div class="outlook">
+      <h3>Makro a Bitcoin</h3>
+      <p>Wysokie stopy procentowe (US 10Y na poziomie 5.02%) tworzą niekorzystne otoczenie makroekonomiczne dla aktywów o wysokim ryzyku, takich jak Bitcoin. Presja na płynność i koszt kapitału ograniczają apetyt na ryzyko, co przyczynia się do dalszej deprecjacji cen BTC. Inwestorzy instytucjonalni, w tym znani publicyści jak Robert Kiyosaki, zaczęli wycofywać się z rynku, co dodatkowo podważyło sentyment byczy. Brak wsparcia ze strony polityki monetarnej sprawia, że rynek pozostaje podatny na negatywne impulsy.</p>
+    </div>
+    
+
+    
+    <div class="outlook">
+      <h3>Wieloryby / przepływy giełdowe</h3>
+      <p>Analiza przepływów giełdowych wskazuje na masowy napływ Bitcoina na giełdy, z bilansem 7-dniowym wynoszącym +32 220 BTC, co jest klasycznym sygnałem przygotowywania się do sprzedaży. Taki ruch wielorybów koreluje z obserwowanym spadkiem cen i sugeruje, że duże podmioty wykorzystują zmienność do realizowania zysków lub zabezpieczania pozycji. Presja sprzedażowa ze strony dużych graczy była jednym z głównych czynników napędzających zjazd cenowy w tym tygodniu.</p>
+    </div>
+    
+
+    
+    <div class="outlook">
+      <h3>Scenariusze zachowania BTC</h3>
+      <p class="muted">To scenariusze analityczne na podstawie newsów i wskaźników — nie rekomendacja inwestycyjna.</p>
+      
+      <p><b>Bazowy:</b> Kontynuacja korekty w stronę wsparcia 40 000 USD. Napływ 32 220 BTC na giełdy oraz wskaźnik &#39;Extreme Fear&#39; (8/100) sugerują, że rynek nie wyczerpał jeszcze presji sprzedażowej. Brak silnego popytu instytucjonalnego (ujemny netflow ETF) utrzymuje cenę w trendzie spadkowym.</p>
+      
+      
+      <p><b>Optymistyczny:</b> Stabilizacja powyżej 44 000 USD po wyczerpaniu podaży z giełd. Jeśli napływ na giełdy zostanie zneutralizowany przez odbicie techniczne lub pozytywne sygnały z sektora DeFi (np. stabilizacja pozycji w Morpho), możliwy jest ruch do 50 000 USD.</p>
+      
+      
+      <p><b>Pesymistyczny:</b> Przełamanie wsparcia 41 000 USD (minimum tygodnia) i testowanie strefy 35 000-38 000 USD. Scenariusz ten jest prawdopodobny, jeśli narracja o ryzyku kwantowym i AI-hackingu (Kiyosaki, OpenAI/Anthropic) wywoła dalszą panikę oraz jeśli Strategy/Metaplanet zaczną realizować straty.</p>
+      
+    </div>
+    
+
+    
+    <h3>Na radarze</h3>
+    <p><span class="pill">Napływ 32 220 BTC na giełdy w ciągu 7 dni – silny sygnał potencjalnej presji sprzedażowej.</span><span class="pill">Wskaźnik Fear &amp; Greed na poziomie 8 (Extreme Fear) – historycznie często towarzyszy dołkom lokalnym, ale w obecnych warunkach może utrzymywać się długo.</span><span class="pill">Narracja o migracji do kryptografii kwantowej i słabościach w kryptografii wykrytych przez OpenAI/Anthropic – rosnące obawy techniczne i regulacyjne.</span><span class="pill">Sprzedaż wszystkich aktywów krypto przez Roberta Kiyosakiego – sygnał słabnącego sentymentu wśród &#39;retail&#39; i celebrytów.</span><span class="pill">Masowe likwidacje w Morpho (118 mln USD cbBTC) – sygnał, że dźwignia w DeFi jest wciąż aktywna i podatna na spadki.</span></p>
+    
+
+    
+    <h3>Skrót wniosków</h3>
+    <ul>
+      
+      <li><b>Tydzień charakteryzował się gwałtownym spadkiem BTC o ~27% (z 60 416 do 44 110 USD), co potwierdza silny trend niedźwiedzi.</b></li>
+      
+      <li><b>Zbieżność danych: Moje odczyty (napływ na giełdy, Extreme Fear) pokrywają się z cudzymi raportami (CryptoPotato, CEO Economy) o załamaniu cenowym i rosnącym FUD.</b></li>
+      
+      <li><b>Narracja o ryzyku AI i kryptografii kwantowej stała się dominującym czynnikiem psychologicznym, przyspieszającą sprzedaż.</b></li>
+      
+      <li><b>Rynek DeFi (Morpho) doświ</b></li>
+      
+    </ul>
+    
+
+    
+    <h3>Ryzyka</h3>
+    <ul><li>Ryzyko techniczne: Słabe punkty w kryptografii internetowej (OpenAI/Anthropic) mogą podważyć zaufanie do infrastruktury blockchain.</li><li>Ryzyko płynności: Ujemny netflow ETF (-13,5 mln USD) wskazuje na wycofywanie kapitału instytucjonalnego.</li><li>Ryzyko korporacyjne: Krytyka modelu Strategy (T. Kling) i przygotowanie Metaplanet do wyjścia mogą wywołać dalszą sprzedaż przez duże podmioty.</li><li>Ryzyko makroekonomiczne: Wysokie stopy procentowe (US10Y ~5.02%) ograniczają apetyt na ryzyko.</li></ul>
+    
+
+    
+    <h2>Materiały źródłowe okresu</h2>
+    <p class="muted">Nagłówki z całego okna (archiwum + Google News), po polsku. To nie są streszczenia „z wczoraj”.</p>
+    <ul>
+      
+      <li>
+        <span class="article-title"><a href="https://news.bitcoin.com/featured/a-storm-is-coming-as-bitcoiners-debate-quantum-migration-costs/">„Nadciąga burza”: Kryptoentuzjaści debatują nad kosztami migracji do kryptografii kwantowej</a></span>
+        <span class="src"> (Bitcoin.com News · 2026-12-06)</span>
+        
+        <br /><span class="muted">EN: ‘A Storm Is Coming’ as Bitcoiners Debate Quantum Migration Costs</span>
+        
+        <span class="article-sum">Planowana migracja Bitcoina do kryptografii odpornej na ataki kwantowe wywołała ożywioną dyskusję techniczną dotyczącą pojemności bloków, opłat transakcyjnych oraz wydajności sieci. Badacze szacują, że większość kosztów ekonomicznych tej transformacji zostanie przeniesiona na użytkowników, co może wpłynąć na przyszły rozwój ekosystemu.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://pl.beincrypto.com/robert-kiyosaki-sprzedaje-cala-kryptowalute-ai/">Robert Kiyosaki sprzedaje wszystkie kryptowaluty, kończąc lata optymizmu wobec Bitcoina</a></span>
+        <span class="src"> (BeInCrypto PL · 2026-12-06)</span>
+        
+        <br /><span class="muted">EN: Robert Kiyosaki sprzedaje wszystkie kryptowaluty, kończąc lata optymizmu wobec Bitcoin</span>
+        
+        <span class="article-sum">Robert Kiyosaki, autor bestsellera „Bogaty Ojciec, Biedny Ojciec”, ogłosił całkowitą sprzedaż swoich aktywów kryptowalutowych zaledwie 16 dni po deklaracji o planowanych dalszych zakupach Bitcoina. Decyzję tę uzasadnił obawami związanymi z ostrzeżeniami dotyczącymi potencjalnych ataków hakerskich wykorzystujących sztuczną inteligencję.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://beincrypto.com/robert-kiyosaki-sells-all-crypto-ai/">Robert Kiyosaki pozbywa się wszystkich kryptowalut, kończąc lata byczości wobec Bitcoina</a></span>
+        <span class="src"> (BeInCrypto EN · 2026-12-06)</span>
+        
+        <br /><span class="muted">EN: Robert Kiyosaki Dumps All Crypto, Ending Years of Bitcoin Bullishness</span>
+        
+        <span class="article-sum">Kiyosaki potwierdził, że wycofał się z rynku kryptowalut, wskazując na ryzyko związane z możliwością zhakowania systemów przez zaawansowane modele AI. Mimo rezygnacji z cyfrowych aktywów, inwestor zachował swoje pozycje w złocie, srebrze oraz nieruchomościach.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://cryptoslate.com/aave-proposal-would-let-arbitrum-borrowers-replace-ether-collateral-without-closing-loans/">Propozycja Aave pozwoli pożyczkobiorcom na Arbitrum wymienić zabezpieczenie w Etherze bez zamykania pożyczek</a></span>
+        <span class="src"> (CryptoSlate · 2026-12-06)</span>
+        
+        <br /><span class="muted">EN: Aave proposal would let Arbitrum borrowers replace Ether collateral without closing loans</span>
+        
+        <span class="article-sum">Nowa propozycja w protokole Aave umożliwia użytkownikom w sieci Arbitrum zamianę zabezpieczenia w postaci ETH na inne aktywa bez konieczności spłaty i zamykania istniejących pożyczek. Plan obejmuje również osobne zmiany w ustawieniach zabezpieczeń dla USDC i USDT0 po wdrożeniu mechanizmów bezpieczeństwa.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.bitcoin.com/featured/robert-kiyosaki-says-he-sold-all-his-crypto-after-ai-hack-warning/">Robert Kiyosaki: Sprzedałem wszystkie kryptowaluty po ostrzeżeniu o hakerskim ataku AI</a></span>
+        <span class="src"> (Bitcoin.com News · 2026-12-06)</span>
+        
+        <br /><span class="muted">EN: Robert Kiyosaki Says He Sold All His Crypto After AI Hack Warning</span>
+        
+        <span class="article-sum">Inwestor ujawnił pełne wycofanie się z kryptowalut, motywując to obawami o bezpieczeństwo w obliczu zagrożeń ze strony sztucznej inteligencji. Kiyosaki podkreślił, że jego wcześniejszy sukces wynikał z wczesnego wejścia na rynek, a obecnie skupia się na tradycyjnych aktywach takich jak metale szlachetne i nieruchomości.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://thedefiant.io/news/defi/morpho-sees-118-million-in-cbbtc-seized-in-a-day">Morpho: 118 mln dolarów w cbBTC zajętych w ciągu jednego dnia</a></span>
+        <span class="src"> (The Defiant · 2026-12-06)</span>
+        
+        <br /><span class="muted">EN: Morpho Sees $118 Million in cbBTC Seized in a Day</span>
+        
+        <span class="article-sum">W wyniku gwałtownego spadku ceny Bitcoina poniżej 48 000 dolarów, w sieci Base doszło do masowych</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://cryptoslate.com/just-326-wallets-accounted-for-85-of-the-cbbtc-seized-in-one-morpho-market/">Just 326 wallets accounted for 85% of the cbBTC seized in one Morpho market</a></span>
+        <span class="src"> (CryptoSlate · 2026-12-06)</span>
+        
+        <span class="article-sum">Morpho’s 86% threshold shows how little room borrowers at higher loan-to-value ratios have when the price of their collateral falls. Read the full story on CryptoSlate Understand the crypto stories that matter and what to watch next. Get The Catalyst in your inbox</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://pl.beincrypto.com/cykl-beszcze-nastroje-bitcoina-po-halvingu/">Czteroletni cykl Bitcoina wydaje się nienaruszony: jak nisko może spaść BTC w dalszej kolejności?</a></span>
+        <span class="src"> (BeInCrypto PL · 2026-12-06)</span>
+        
+        <span class="article-sum">Ostatni krach Bitcoina ożywił jedną z najstarszych teorii w świecie kryptowalut: jego cena porusza się w czteroletnich cyklach, bez względu na napływ instytucjonalnych pieniędzy na rynek. Bitcoin spadł dziś do 41 300 USD i stracił około 66% swojej wartości od rekordu w październiku 2025 roku. Jeśli historia się powtórzy, dno może wynosić około 29 000 USD. Gdzie znajduje się Bitcoin w swoim czterol</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://beincrypto.com/bitcoin-post-halving-bear-market-cycle/">Bitcoin’s 4-Year Cycle Looks Intact: How Low Could BTC Go Next?</a></span>
+        <span class="src"> (BeInCrypto EN · 2026-12-06)</span>
+        
+        <span class="article-sum">Bitcoin’s latest crash has revived one of the oldest theories in crypto that its price moves in four-year cycles, regardless of how much institutional money enters the market. Bitcoin fell to $41,300 today and lost around 66% of its value since its October 2025 record. If history repeats itself, the bottom could be around $29,000. Where Is Bitcoin in Its Four-Year Cycle? Every four years, Bitcoin </span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://cryptopotato.com/this-critic-claims-strategy-could-face-a-cash-shortfall-by-2028/">This Critic Claims Strategy Could Face a Cash Shortfall by 2028</a></span>
+        <span class="src"> (CryptoPotato · 2026-12-05)</span>
+        
+        <span class="article-sum">Analyst Travis Kling has warned in a post where he referred to Strategy’s executive chairman as “a cancer” that the largest corporate holder of Bitcoin could run out of cash by March 2028. According to him, years of the company’s capital structure choices, not BTC itself, have set up a squeeze that the market could exploit. Kling’s Cash Forecast Points to a 2028 Shortfall In a December 4 post on X</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://www.theblock.co/news/ecosystems/2026-12-05-openai-anthropic-say-their-ai-models-found-weaknesses-in-internet-cryptography-as-binance-river-move-coins-450786">OpenAI, Anthropic say their AI models found weaknesses in internet cryptography as Binance, River move coins</a></span>
+        <span class="src"> (The Block · 2026-12-05)</span>
+        
+        <span class="article-sum">The labs said the U.S. government&#39;s post-quantum standards aren&#39;t affected and the weaknesses pose no immediate threat to the public.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bithub.pl/kryptowaluty/anthropic-i-openai-przyznaja-znalezlismy-slabe-punkty-w-kryptografii-byly-tam-od-zawsze/">Anthropic i OpenAI przyznają: znaleźliśmy słabe punkty w kryptografii. Były tam od zawsze</a></span>
+        <span class="src"> (BitHub · 2026-12-05)</span>
+        
+        <span class="article-sum">Wiemy już że to badacze Anthropica i OpenAI, testując nowe modele sztucznej inteligencji, znaleźli słabe punkty w kryptografii, przed którymi w środę ostrzegała amerykańska Agencja Bezpieczeństwa Narodowego (NSA). Obie firmy przyznały to dzisiaj w specjalnym, wspólnym oświadczeniu. Na słabe punkty trafili niezależnie od siebie w ostatnich miesiącach podczas pracy nad najbardziej zaawansowanymi mod</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bitcoinmagazine.com/news/anthropic-openai-encryption-no-threat">Anthropic, OpenAI Say AI-Found Encryption Flaws Pose No Immediate Threat</a></span>
+        <span class="src"> (Bitcoin Magazine · 2026-12-05)</span>
+        
+        <span class="article-sum">Bitcoin Magazine Anthropic, OpenAI Say AI-Found Encryption Flaws Pose No Immediate Threat Anthropic and OpenAI said on Saturday that weaknesses their AI models found in some of the cryptography protecting the internet “aren’t an immediate threat to the public,” a statement that briefly pushed bitcoin back toward $45,000 after a week of quantum-fueled selling. In a joint statement posted on both co</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bithub.pl/kryptowaluty/bitcoin-traci-30-w-trzy-dni-czy-sztuczna-inteligencja-zniszczy-kryptowaluty/">Bitcoin traci 30% w trzy dni. Czy sztuczna inteligencja zniszczy kryptowaluty?</a></span>
+        <span class="src"> (BitHub · 2026-12-05)</span>
+        
+        <span class="article-sum">Bitcoin stracił około 30% wartości. NSA ostrzega, górnicy przenoszą stare BTC, a deweloperzy przyspieszają prace. Artykuł Bitcoin traci 30% w trzy dni. Czy sztuczna inteligencja zniszczy kryptowaluty? pochodzi z serwisu BitHub.pl .</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://www.coindesk.com/markets/2026/12/05/bitcoin-rebounds-to-usd44-600-as-openai-anthropic-downplay-encryption-threat">Bitcoin rebounds to $44,600 as OpenAI, Anthropic downplay encryption threat</a></span>
+        <span class="src"> (CoinDesk · 2026-12-05)</span>
+        
+        
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://decrypt.co/384641/ripple-ceo-2028-no-longer-soon-enough-quantum-safe-xrp">Ripple CEO Says 2028 &#39;No Longer Soon Enough&#39; for Quantum-Safe XRP</a></span>
+        <span class="src"> (Decrypt · 2026-12-05)</span>
+        
+        <span class="article-sum">Ripple is speeding up its plan to protect the XRP Ledger from future quantum computers, making it a top priority for 2027.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bithub.pl/kryptowaluty/tworca-bitcoina-przewidzial-atak-na-btc-w-2010-r-zostawil-plan-awaryjny/">Twórca Bitcoina przewidział atak na BTC w 2010 r. Zostawił plan awaryjny</a></span>
+        <span class="src"> (BitHub · 2026-12-05)</span>
+        
+        <span class="article-sum">Szesnaście lat temu na pionierskim forum Bitcointalk padło pytanie które teraz wraca jak bumerang: co zrobi Bitcoin (BTC), jeśli algorytm SHA-256 zostanie złamany? Satoshi Nakamoto, czyli anonimowy twórca (lub grupa twórców) pierwszej i największej kryptowaluty na świecie, odpisał jeszcze tego samego dnia i rozpisał dwa scenariusze ratunkowe. Miesiąc później dodał, skąd jego zdaniem nadejdzie zagr</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bitcoin.pl/bitcoin-w-obliczu-technologicznego-przelomu-czy-branza-zdazy-zabezpieczyc-nasze-btc">Bitcoin w obliczu technologicznego przełomu. Czy branża zdąży zabezpieczyć nasze BTC?</a></span>
+        <span class="src"> (Bitcoin.pl · 2026-12-05)</span>
+        
+        <span class="article-sum">Bitcoin spadł poniżej 42 000 USD, a wśród inwestorów narastają obawy dotyczące fundamentalnego bezpieczeństwa sieci. Wszystko za sprawą doniesień o odkryciach dokonanych przez zaawansowane modele sztucznej inteligencji, które mogą wpłynąć…</span>
+      </li>
+      
+    </ul>
+
+    
+    <h2>Cudze podsumowania okresu (źródła syntezy)</h2>
+    <p class="muted">Publiczne weekly/monthly wrap — krótki skrót tego, co podkreślali twórcy/portale.</p>
+    <ul>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE5XY3RtSXYtSTBDZ3BmQzd0T0lTR1lRdjFfRGRKNUExT05HaElQYldWQU1hT2VCeWJtNFRDQU1EZzR0WDgza0tqTUdieklMRWN6TExtX3lGVVV3Vmxvdjg5dXdiS0h2Sjh4RFBBNjV3cU9kOUh6?oc=5">Bitcoin falls below $42,000, Fidelity files for NEAR fund | Weekly recap - Crypto News</a></span>
+        <span class="src"> (Crypto News · 2026-12-05)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Bitcoin falls below $42,000, Fidelity files for NEAR fund | Weekly recap Crypto News…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMi0AFBVV95cUxNbTVjVF9YY1NELWk5Q2FJcmpXSHhrNC1hU1VrWjZxU2FUNWpSalhRLXNRcWJnUHhoSE9ZbWxlRFRXSURnWjB0bmdtREUzRWc5cVh1NUM1b0c1YnpmM3NsNWtjWjdqaS1EaWxiOTNoZTZERjN0R3pZenMzMGpuRnNHUGFRT1c4OUdBdjJiNGFnR25OcnRmZEdmRXg2bldqNktWT05NaDNXUks5SjU1Zk96dENObkJ5UDJIV1FsTHRWby1jbllDd18xLXQ3WUdPY2Fi?oc=5">Weekly Recap: Bitcoin holdings unchanged and amplification ratio hits 79.8% - TradingView</a></span>
+        <span class="src"> (TradingView · 2026-11-30)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Weekly Recap: Bitcoin holdings unchanged and amplification ratio hits 79.8% TradingView…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMitgFBVV95cUxQcWtBM3RKN0J6dGpjckgzWC1hN2FaNnFyZFRYTDg1ZlNSdDItd0FmSmZiN3lsdXFhcElnTmMyOWQ1dnpvR1BzbjZSUm5pbERrYzhSZnBvWTJ0aUc3TDZHR1lKUVlDejUwa0pjX2poTzgyQlFCUHE5dDdGRUkzVDFYQUdjTkNmTjA4TFNlRTRJOElYeFJVSUthSzRYb1BITVl0TG1MWE5NMnlMM0VCRWY5bTR1RDZHUQ?oc=5">Bitcoin Collapses to $50K as Quantum FUD Explodes, World Mourns Warren Buffett: Weekly Recap - CryptoPotato</a></span>
+        <span class="src"> (CryptoPotato · 2026-12-04)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Bitcoin Collapses to $50K as Quantum FUD Explodes, World Mourns Warren Buffett: Weekly Recap CryptoPotato…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMinwFBVV95cUxOWWVFRFNpRFVoMmdtb05UQ3BPUlE4ek44M2ZPc3Q3NlNYeGh5Rkg1UjRYakcyWm1PMXFuUU14ZDBtRWl1RzY0OFNwSHlWTTRocmlsM08zbWVpV2dWZlVzMnVYUU1haGtRQ052ZDhoT1ZOZ1duN0VXVWZoS2ZpUDFKeUJVTmVUQjh2QzR3QngtSDlxVmd1ejQyS3MyN3lyZVU?oc=5">MiniMax M4 Debuts Via API at $3.10 Per Million Output Tokens - Bitcoin Foundation</a></span>
+        <span class="src"> (Bitcoin Foundation · 2026-12-04)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> MiniMax M4 Debuts Via API at $3.10 Per Million Output Tokens Bitcoin Foundation…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMixAFBVV95cUxNbjZDQWRyRDQzcW5iTEllbjlpaFY4RlBWNjBBVEFaMHFSaEJ3cVNIVEpfOFhCSkNRbm1MSXFMbS1PUzZ6aEhQNS1tLTRwWVBtRHBBNmdQOVdmcC1VN0dlRjY4VFRRZ0pic1RqOGJzd19HT0VzUUlYQmxoNFUyZnJJYnRtWUdDMFRIeHJlOFBwak1KQlhDUExIcHpHcDgyNHdtTzRVTEZMUGVJWUJYd1RNV2N2YW5vZmxQTThKWURrc3hOU05S?oc=5">Weekly Recap: Scaramucci Bitcoin claims and client Bitcoin access - TradingView</a></span>
+        <span class="src"> (TradingView · 2026-11-30)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Weekly Recap: Scaramucci Bitcoin claims and client Bitcoin access TradingView…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTFBDTDdtdlVQMjc4QjJ5RDl0LTJhamQ0ZklDODU0cjlabi1PREQ4d3NsOGtzNGpJamJCN0VKLXJ1NEVQb1FYQjJPQ080SU1PN3RiVllRNGZ3RzV1REVGNkNzNDNZUEZ0QQ?oc=5">Bitcoin tumbles 14% to $45,358.29, trading 47.62% below its 90-day high - CEO Economy</a></span>
+        <span class="src"> (CEO Economy · 2026-12-05)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Bitcoin tumbles 14% to $45,358.29, trading 47.62% below its 90-day high CEO Economy…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMixgFBVV95cUxQZjhIaklDekp4bkE5ZGY5U3FUbHo5MGpWOGpmQWg0V0VCSWZOdHFzVERMMVYxZEV4OUNfY0QxaTh5TURQaWlwcE1GQW01b2g2Q01tMzRzY3puRENxWjZvdTJXTTFIcWhmWUtzOTdUem9vQ1lWVXpjTElFazEyaUVJVjN2OG5ydl9pNE8zUDVadTdiNWxEYldmVWQ5S1BwbXBRb19vU2NrSUM1ZmFtTGp4UkVvbmlDZFlGbjIzdS1NRFp5NzhGdUE?oc=5">Weekly Recap: European Regulators Want to Oversee AI Agents; Dukascopy Enters Prop Trading - Finance Magnates</a></span>
+        <span class="src"> (Finance Magnates · 2026-12-05)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Weekly Recap: European Regulators Want to Oversee AI Agents; Dukascopy Enters Prop Trading Finance Magnates…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE00YThoTUlpcjM4UkItT3BqTDNxWVVNclhpeEV0NUVxT2pDcEp4b2ZwR1lmMjZYdy1uaEw3bTFoSXdWSUdFSVNRTFg5LURWZ0F5UnFqVkJjTTFNcGowaVh5Q1pxNlFEZV82elpTaFRjTWxadU1ZWGlreGJCLU5tZw?oc=5">Trump says Nvidia CEO Jensen Huang’s testimony showed nothing criminal - Crypto Briefing</a></span>
+        <span class="src"> (Crypto Briefing · 2026-12-04)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Trump says Nvidia CEO Jensen Huang’s testimony showed nothing criminal Crypto Briefing…</span>
+      </li>
+      
+    </ul>
+    
+
+    
+    <h2>Tematy dyskusji w okresie</h2>
+    <p><span class="pill">Koszty i techniczne wyzwania migracji Bitcoina do kryptografii odpornej na ataki kwantowe</span><span class="pill">Wpływ odkryć OpenAI i Anthropic dotyczących słabości w kryptografii na sentyment rynku</span><span class="pill">Wycofanie się Roberta Kiyosakiego z rynku krypto i jego wpływ na narrację byczą</span><span class="pill">Masowe likwidacje pozycji dźwigniowych w DeFi (Morpho) i ryzyko dla pożyczkobiorców</span><span class="pill">Wydolność finansowa spółek typu Strategy (MicroStrategy) w obliczu spadku cen BTC</span></p>
+    
+    
+
+    <h2>Źródła</h2>
+    <ul class="src">
+      <li>CoinGecko (BTC/ETH + top 10 / OHLC okresu), NBP, alternative.me, mempool.space, Yahoo (^TNX)</li>
+      <li>XOOMAR ETF flows (+ fallback Farside), CryptoDataAPI exchange netflow</li>
+      <li>RSS krypto (PL/EN, filtr świeżości + tematu), BitcoinTalk, TradingView, Google News (wydarzenia + cudze wrapy okresu)</li>
+    </ul>
+  </div>
+
+  <script>
+    function bootTv(containerId, symbol) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (typeof TradingView === 'undefined') {
+        el.innerHTML = '<p class="muted" style="padding:12px">Widget TradingView niedostępny w tej przeglądarce — użyj przycisku poniżej.</p>';
+        return;
+      }
+      new TradingView.widget({
+        container_id: containerId,
+        symbol: symbol,
+        interval: 'D',
+        timezone: 'Europe/Warsaw',
+        theme: 'light',
+        style: '1',
+        locale: 'pl',
+        toolbar_bg: '#f6f4ef',
+        enable_publishing: false,
+        allow_symbol_change: true,
+        hide_side_toolbar: false,
+        studies: ['MASimple@tv-basicstudies', 'RSI@tv-basicstudies'],
+        width: '100%',
+        height: 520
+      });
+    }
+    (function loadTv() {
+      const s = document.createElement('script');
+      s.src = 'https://s3.tradingview.com/tv.js';
+      s.onload = function () {
+        bootTv('tv-widget', 'BITSTAMP:BTCUSD');
+        bootTv('tv-widget-eth', 'BITSTAMP:ETHUSD');
+      };
+      s.onerror = function () {
+        bootTv('tv-widget', 'BITSTAMP:BTCUSD');
+        bootTv('tv-widget-eth', 'BITSTAMP:ETHUSD');
+      };
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>
