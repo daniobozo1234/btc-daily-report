@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Podsumowanie tygodnia</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --text: #1d1d1f;
+      --secondary: #6e6e73;
+      --hairline: rgba(0, 0, 0, 0.08);
+      --blue: #0071e3;
+      --green: #34c759;
+      --red: #ff3b30;
+      --orange: #ff9f0a;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.47;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 40px 20px 72px; }
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.022em;
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.016em;
+      margin: 40px 0 14px;
+      padding: 0;
+      border: none;
+    }
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 22px 0 10px;
+      color: var(--text);
+    }
+    .muted { color: var(--secondary); font-size: 0.92rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 16px 16px 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi b {
+      display: block;
+      margin-top: 6px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .kpi span {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    ul { padding-left: 1.15rem; margin: 0.4rem 0 0; }
+    li { margin: 0.85rem 0; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img.chart {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .btn {
+      display: inline-block;
+      margin: 10px 10px 10px 0;
+      padding: 11px 18px;
+      background: var(--text);
+      color: #fff !important;
+      text-decoration: none !important;
+      border-radius: 980px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .btn:hover { opacity: 0.88; }
+    .src { font-size: 0.86rem; color: var(--secondary); }
+    .article-title { font-weight: 600; }
+    .article-sum {
+      display: block;
+      margin-top: 6px;
+      color: var(--text);
+      font-size: 0.98rem;
+      line-height: 1.5;
+      opacity: 0.92;
+    }
+    .note {
+      background: rgba(0, 113, 227, 0.06);
+      border: 1px solid rgba(0, 113, 227, 0.14);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text);
+      padding: 5px 11px;
+      margin: 3px 5px 3px 0;
+      border-radius: 980px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .outlook {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 18px 18px 14px;
+      margin: 12px 0;
+      box-shadow: var(--shadow);
+    }
+    .outlook h3 { margin-top: 0; }
+    .outlook p { margin: 0.45rem 0 0.7rem; }
+    table.econ-cal {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin: 8px 0 18px;
+    }
+    table.econ-cal th, table.econ-cal td {
+      padding: 10px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: top;
+    }
+    table.econ-cal th {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(0,0,0,0.03);
+    }
+    table.econ-cal tr:last-child td { border-bottom: none; }
+    .impact-high { color: var(--red); font-weight: 600; }
+    .impact-medium { color: var(--orange); font-weight: 600; }
+    .impact-low { color: var(--secondary); font-weight: 500; }
+    .cal-num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .thread { margin: 0.75rem 0 1.05rem; }
+    .thread .label { font-weight: 600; }
+    .trend-up { color: var(--green); font-weight: 600; }
+    .trend-down { color: var(--red); font-weight: 600; }
+    .trend-side { color: var(--orange); font-weight: 600; }
+    #tv-widget, #tv-widget-eth {
+      width: 100%;
+      height: 520px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    table.top10 { font-size: 0.88rem; }
+    table.top10 td.num { text-align: right; white-space: nowrap; }
+    table.etf {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    table.etf th, table.etf td {
+      border-bottom: 1px solid var(--hairline);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    table.etf tr:last-child td { border-bottom: none; }
+    table.etf th {
+      background: rgba(0, 0, 0, 0.02);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Podsumowanie tygodnia</h1>
+    <p class="muted">Wygenerowano: 2026-12-13T06:45:59+01:00 · <a href="archiwum.html">archiwum dni</a></p>
+    
+    <p class="note">Zakres analizy: <b>07.12.2026</b> → <b>13.12.2026</b> (Podsumowanie tygodnia). To osobne podsumowanie okresu — nie kopia raportu dziennego.</p>
+    
+
+    
+    <p class="muted">AI: groq / qwen/qwen3.8-27b</p>
+    
+
+    
+    
+    <h2>Trajektoria okresu</h2>
+    <div class="grid">
+      <div class="kpi"><span>BTC start</span><b>46 642.00</b></div>
+      <div class="kpi"><span>BTC koniec</span><b>47 945.00</b></div>
+      <div class="kpi"><span>BTC min</span><b>45 612.00</b></div>
+      <div class="kpi"><span>BTC max</span><b>50 990.00</b></div>
+      <div class="kpi"><span>BTC zmiana w okresie</span><b>+2.79%</b></div>
+      <div class="kpi"><span>ETH zmiana w okresie</span><b>+1.46%</b></div>
+    </div>
+    
+    <div class="outlook"><p>Tydzień przyniósł wzrost ceny Bitcoina o blisko 2,8%, z poziomu otwarcia 46 642 USD do zamknięcia na 47 945 USD. W trakcie sesji notowano silną zmienność, z szczytem tygodnia na 50 990 USD oraz korektą do minimum 45 612 USD. Ethereum wykazało mniejszą dynamikę, zyskując 1,46% do poziomu 1 470 USD. Rynek zakończył tydzień w strefie umiarkowanego optymizmu, mimo silnych wahań wewnątrz okresu.</p></div>
+    
+    
+
+    <h2>Cena na koniec okresu</h2>
+    <h3>Bitcoin (BTC)</h3>
+    <div class="grid">
+      <div class="kpi"><span>BTC / USD</span><b>48 466.00</b></div>
+      <div class="kpi"><span>BTC / EUR</span><b>44 951.00</b></div>
+      <div class="kpi"><span>BTC / PLN</span><b>200 604.00</b></div>
+      <div class="kpi"><span>USD/PLN (NBP)</span><b>4.1325</b></div>
+      <div class="kpi"><span>EUR/PLN (NBP)</span><b>4.4788</b></div>
+    </div>
+    <p class="muted" style="margin-top:12px">Zmiana <b>ceny BTC względem USD</b>:</p>
+    <div class="grid">
+      <div class="kpi"><span>BTC vs USD — 24h</span><b>+1.95%</b></div>
+      <div class="kpi"><span>BTC vs USD — 7 dni</span><b>+10.12%</b></div>
+      <div class="kpi"><span>BTC vs USD — 30 dni</span><b>-29.28%</b></div>
+    </div>
+
+    <h3>Ethereum (ETH)</h3>
+    <div class="grid">
+      <div class="kpi"><span>ETH / USD</span><b>1 487.40</b></div>
+      <div class="kpi"><span>ETH / EUR</span><b>1 379.53</b></div>
+      <div class="kpi"><span>ETH / PLN</span><b>6 156.44</b></div>
+    </div>
+    <p class="muted" style="margin-top:12px">Zmiana <b>ceny ETH względem USD</b>:</p>
+    <div class="grid">
+      <div class="kpi"><span>ETH vs USD — 24h</span><b>+1.92%</b></div>
+      <div class="kpi"><span>ETH vs USD — 7 dni</span><b>+6.95%</b></div>
+      <div class="kpi"><span>ETH vs USD — 30 dni</span><b>-22.70%</b></div>
+    </div>
+
+    <h2>Wskaźniki</h2>
+    <h3>Wspólne / makro</h3>
+    <div class="grid">
+      <div class="kpi"><span>Fear &amp; Greed</span><b>7 (Extreme Fear)</b></div>
+      <div class="kpi"><span>US 10Y</span><b>4.88%</b></div>
+      <div class="kpi"><span>Hashrate BTC</span><b>965.75 EH/s</b></div>
+      <div class="kpi"><span>Halving — bloki pozostałe</span><b>70073</b></div>
+      <div class="kpi"><span>Halving — ok. dni / data</span><b>487 dni · 2028-04-12</b></div>
+    </div>
+    <p class="src">Następny halving przy bloku 1050000. Zostało 70073 bloków (~487 dni, ok. 2028-04-12). Obecna wysokość: 979927.</p>
+
+    <h3>Bitcoin</h3>
+    <div class="grid">
+      <div class="kpi"><span>Volume 24h (USD)</span><b>16 666 103 868</b></div>
+      <div class="kpi"><span>Market cap (USD)</span><b>975 350 074 760</b></div>
+      <div class="kpi"><span>Dominacja BTC</span><b>54.51%</b></div>
+    </div>
+
+    <h3>Ethereum</h3>
+    <div class="grid">
+      <div class="kpi"><span>Volume 24h (USD)</span><b>5 127 070 171</b></div>
+      <div class="kpi"><span>Market cap (USD)</span><b>181 908 909 203</b></div>
+      <div class="kpi"><span>Dominacja ETH</span><b>10.17%</b></div>
+    </div>
+
+    
+    <h2>Top 10 kryptowalut (CoinGecko)</h2>
+    <p class="muted">Ranking wg kapitalizacji rynkowej — cena, zmiany 24h/7d, market cap, wolumen (jak na CoinGecko).</p>
+    <table class="etf top10">
+      <tr>
+        <th>#</th><th>Nazwa</th><th>Cena USD</th><th>24h</th><th>7d</th><th>Market cap</th><th>Vol 24h</th>
+      </tr>
+      
+      <tr>
+        <td>1</td>
+        <td><b>BTC</b> · Bitcoin</td>
+        <td class="num">48 466.00</td>
+        <td class="num pos">+1.98%</td>
+        <td class="num pos">+8.98%</td>
+        <td class="num">975 350 074 760</td>
+        <td class="num">16 666 103 868</td>
+      </tr>
+      
+      <tr>
+        <td>2</td>
+        <td><b>ETH</b> · Ethereum</td>
+        <td class="num">1 487.40</td>
+        <td class="num pos">+1.94%</td>
+        <td class="num pos">+5.95%</td>
+        <td class="num">181 908 909 203</td>
+        <td class="num">5 127 070 171</td>
+      </tr>
+      
+      <tr>
+        <td>3</td>
+        <td><b>USDT</b> · Tether</td>
+        <td class="num">1.00</td>
+        <td class="num pos">+0.01%</td>
+        <td class="num pos">+0.06%</td>
+        <td class="num">171 841 355 478</td>
+        <td class="num">23 668 886 324</td>
+      </tr>
+      
+      <tr>
+        <td>4</td>
+        <td><b>USDC</b> · USDC</td>
+        <td class="num">1.00</td>
+        <td class="num neg">-0.00%</td>
+        <td class="num pos">+0.03%</td>
+        <td class="num">69 727 558 246</td>
+        <td class="num">5 270 901 426</td>
+      </tr>
+      
+      <tr>
+        <td>5</td>
+        <td><b>BNB</b> · BNB</td>
+        <td class="num">456.12</td>
+        <td class="num pos">+1.75%</td>
+        <td class="num pos">+3.67%</td>
+        <td class="num">59 983 558 782</td>
+        <td class="num">334 526 420</td>
+      </tr>
+      
+      <tr>
+        <td>6</td>
+        <td><b>XRP</b> · XRP</td>
+        <td class="num">0.79</td>
+        <td class="num pos">+1.19%</td>
+        <td class="num pos">+5.58%</td>
+        <td class="num">50 414 527 221</td>
+        <td class="num">748 472 831</td>
+      </tr>
+      
+      <tr>
+        <td>7</td>
+        <td><b>SOL</b> · Solana</td>
+        <td class="num">58.16</td>
+        <td class="num pos">+0.30%</td>
+        <td class="num neg">-2.25%</td>
+        <td class="num">34 568 967 906</td>
+        <td class="num">1 746 735 450</td>
+      </tr>
+      
+      <tr>
+        <td>8</td>
+        <td><b>FIGR_HELOC</b> · Figure Heloc</td>
+        <td class="num">1.06</td>
+        <td class="num pos">+1.69%</td>
+        <td class="num neg">-0.46%</td>
+        <td class="num">29 882 253 439</td>
+        <td class="num">5 039 946</td>
+      </tr>
+      
+      <tr>
+        <td>9</td>
+        <td><b>TRX</b> · TRON</td>
+        <td class="num">0.27</td>
+        <td class="num pos">+2.11%</td>
+        <td class="num pos">+6.50%</td>
+        <td class="num">26 107 064 364</td>
+        <td class="num">258 005 254</td>
+      </tr>
+      
+      <tr>
+        <td>10</td>
+        <td><b>HYPE</b> · Hyperliquid</td>
+        <td class="num">61.32</td>
+        <td class="num pos">+2.28%</td>
+        <td class="num pos">+0.19%</td>
+        <td class="num">14 566 002 934</td>
+        <td class="num">449 698 231</td>
+      </tr>
+      
+    </table>
+    
+
+    <h2>ETF BTC — zakupy / sprzedaż</h2>
+    <p class="muted">Źródło aktualne: XOOMAR (holdings emitentów). Zielone = napływ, czerwone = odpływ. Wykres: dni + tygodnie.</p>
+    
+    
+    <h3>Rozbicie ostatniego dnia (2026-12-11)</h3>
+    <table class="etf">
+      <tr><th>Ticker</th><th>Emitent</th><th>Flow (mln USD)</th></tr>
+      
+      <tr>
+        <td>ARKB</td>
+        <td>ARK 21Shares</td>
+        <td class="pos">+0.00</td>
+      </tr>
+      
+      <tr>
+        <td>BITB</td>
+        <td>Bitwise</td>
+        <td class="pos">+0.00</td>
+      </tr>
+      
+    </table>
+    
+    <p class="src">XOOMAR (darmowe API, dane z plików holdings emitentów): ostatni dzień 2026-12-11, suma IBIT+BITB+ARKB… ≈ +0.0 mln USD. Rozbicie dnia: ARKB +0.0m, BITB +0.0m. Źródło: https://xoomar.com/markets/api/etf-flows</p>
+
+    
+    <h2>Przepływy — kontekst na koniec okresu</h2>
+    <p class="muted">Skrót netflow (snapshot). Pełna interpretacja okresu jest w sekcji AI — nie kopiujemy tu raportu dziennego.</p>
+    <div class="grid">
+      <div class="kpi"><span>Net 24h</span><b>+104.9 BTC</b></div>
+      <div class="kpi"><span>Net 7d</span><b>-444223.3 BTC</b></div>
+      <div class="kpi"><span>Bias 24h</span><b>napływ na giełdy (często presja sprzedaży)</b></div>
+      <div class="kpi"><span>Bias 7d</span><b>odpływ z giełd (często akumulacja / cold storage)</b></div>
+    </div>
+    <p class="src">Netflow giełdowy BTC (CryptoDataAPI): 24h +104.9 BTC, 7d -444223.3 BTC. Plus = napływ NA giełdy; minus = odpływ Z giełd. Bias 24h: napływ na giełdy (często presja sprzedaży). Bias 7d: odpływ z giełd (często akumulacja / cold storage).</p>
+    
+
+    <h2>Wykres BTC</h2>
+    <p class="muted">TradingView — okresy i wskaźniki przełączasz w widgetcie.</p>
+    <div id="tv-widget"></div>
+    <p>
+      <a class="btn" href="https://www.tradingview.com/chart/?symbol=BITSTAMP%3ABTCUSD" target="_blank" rel="noopener">Otwórz TradingView BTC</a>
+    </p>
+
+    <h2>Wykres ETH</h2>
+    <p class="muted">TradingView — okresy i wskaźniki przełączasz w widgetcie.</p>
+    <div id="tv-widget-eth"></div>
+    <p>
+      <a class="btn" href="https://www.tradingview.com/chart/?symbol=BITSTAMP%3AETHUSD" target="_blank" rel="noopener">Otwórz TradingView ETH</a>
+    </p>
+
+    <h2>Podsumowanie tygodnia — analiza AI</h2>
+    
+    <p><b>Tydzień pod znakiem strachu kwantowego i rekordowych napływów do ETF-ów</b></p>
+    
+
+    
+    <div class="outlook">
+      <h3>Kluczowe wydarzenia okresu</h3>
+      
+      <div class="thread">
+        <div class="label">• Rekordowe napływy do ETF-ów spot BTC mimo zmienności <span class="muted">(07.12 - 12.12.2026)</span></div>
+        <div>Amerykańskie fundusze ETF spot na Bitcoina pozyskały łącznie 571 mln USD, z czego sam Fidelity przyciągnął 606 mln USD. To sygnał silnego popytu instytucjonalnego, który wspierał cenę BTC mimo dwóch sesji z odpływami i piątkowego odpływu z BlackRocka.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Egzodus stakingu Ethereum i wydłużenie kolejki wypłat <span class="muted">(07.12 - 13.12.2026)</span></div>
+        <div>Kolejka wyjściowa z systemu stakingu ETH urosła do 1,5 mln ETH (ok. 2,2 mld USD), a czas oczekiwania wydłużył się do 27 dni. Wzrost wniosków o wypłatę o 186% w 10 dni sugeruje silną presję sprzedażową lub rotację kapitału, co tłumaczy słabszą dynamikę ETH (+1,46%) względem BTC.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Fala inicjatyw post-kwantowych w branży krypto <span class="muted">(10.12 - 12.12.2026)</span></div>
+        <div>83 organizacje, w tym Coinbase, PayPal i Ripple, zobowiązały się do publikacji map drogowych wdrożenia technologii post-kwantowej. Coinbase wyznaczył deadline 19 stycznia 2027 na zabezpieczenie wszystkich przechowywanych BTC. To reakcja na rosnące obawy o bezpieczeństwo kryptografii w obliczu postępów w AI i obliczeniach kwantowych.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Historyczny spadek wynagrodzenia górników Bitcoin <span class="muted">(12.12.2026)</span></div>
+        <div>Wynagrodzenie górników BTC osiągnęło najniższy poziom w historii, co może wymusić sprzedaż monet przez nieefektywne kopalnie. W połączeniu z presją cenową w okolicach 46,5 tys. USD, to czynnik ryzyka dla dalszej stabilizacji rynku.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Spadek depozytów w protokole Babylon o 92% <span class="muted">(12.12.2026)</span></div>
+        <div>Pionier stakingu Bitcoin, Babylon, odnotował gwałtowny spadek depozytów o 92% w ciągu 17 dni, a giełda Kraken wycofała się z platformy. To sygnał utraty zaufania do mechanizmów stakingu BTC lub rotacji kapitału do bezpieczniejszych aktywów.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Zmiana struktury podaży BTC: odpływ z giełd vs napływ 24h <span class="muted">(07.12 - 13.12.2026)</span></div>
+        <div>Mimo krótkoterminowego napływu 104,9 BTC na giełdy w ostatnich 24h, tygodniowy netflow wyniósł -444</div>
+      </div>
+      
+    </div>
+    
+
+    
+
+    
+
+    
+    <div class="outlook">
+      <h3>Obraz rynku</h3>
+      <p>Dominującym tematem tygodnia było zagrożenie kwantowe, które wywołało masowe ruchy kapitału i dyskusje o bezpieczeństwie sieci. Amerykańskie ETF-y spot na Bitcoina przyciągnęły 571 mln USD, z rekordowym napływem 606 mln USD do funduszu Fidelity, co wspierało cenę. Jednocześnie rynek był pod presją ze strony rekordowo niskich wynagrodzeń górników oraz egzodusu środków z systemu stakingu Ethereum. Indeks strachu i chciwości wskazywał na &#39;Ekstremalny Strach&#39; (7/100), co sugerowało, że wzrosty odbywały się mimo silnych emocji negatywnych w społeczności.</p>
+    </div>
+    
+
+    
+    <div class="outlook">
+      <h3>Makro a Bitcoin</h3>
+      <p>Stopy procentowe USA (US10Y) utrzymywały się na wysokim poziomie 4,88%, co tradycyjnie stanowi czynnik hamujący dla aktywów ryzykownych. Mimo to, napływy do ETF-ów wykazały odporność instytucjonalnego popytu na Bitcoina. Rynek reagował na sygnały makroekonomiczne z USA, które w połączeniu z narracją post-kwantową kształtowały zmienność cenową w drugiej połowie tygodnia.</p>
+    </div>
+    
+
+    
+    <div class="outlook">
+      <h3>Wieloryby / przepływy giełdowe</h3>
+      <p>Analiza przepływów giełdowych wykazała silny odpływ 444 223 BTC z giełd w skali 7 dni, co wskazuje na intensywną akumulację przez wieloryby i przenoszenie środków do zimnych portfeli. W ostatnich 24 godzinach przed końcem okresu odnotowano jednak niewielki napływ 104,9 BTC, co może sugerować krótkoterminową presję sprzedażową lub rotację kapitału. Ogólny obraz przepływów tygodniowych jest byczy, dominuje tu długoterminowe zabezpieczanie aktywów.</p>
+    </div>
+    
+
+    
+    <div class="outlook">
+      <h3>Scenariusze zachowania BTC</h3>
+      <p class="muted">To scenariusze analityczne na podstawie newsów i wskaźników — nie rekomendacja inwestycyjna.</p>
+      
+      <p><b>Bazowy:</b> Konsolidacja w przedziale 46.000–49.000 USD. Rynek balansuje między presją sprzedażową wynikającą z rekordowo niskich wynagrodzeń górników (ATH low miner pay) a wsparciem płynnościowym z ETF-ów (net +571 mln USD w tygodniu). Dominacja Bitcoina (54,5%) sugeruje, że kapitał rotuje z altcoinów (np. ETH) do BTC, co stabilizuje cenę mimo &#39;Extreme Fear&#39;.</p>
+      
+      
+      <p><b>Optymistyczny:</b> Przełamanie oporu 51.000 USD (tygodniowy max 50.990). Napływy do Fidelity (606 mln USD) oraz sygnały akumulacji (odpływ -444k BTC z giełd w 7 dni) mogą przyciągnąć popyt instytucjonalny. Pozytywny rezonans z narracją o &#39;starych monetach&#39; Satoshi i rosnącym zainteresowaniu predykcyjnym może wywołać ruch spekulacyjny.</p>
+      
+      
+      <p><b>Pesymistyczny:</b> Spadek poniżej wsparcia 45.600 USD. Realizacja zysków przez górników (przymusowa sprzedaż z powodu braku opłacalności) oraz odpływy z BlackRock (piątkowy outflow) mogą zdominować rynek. Dodatkowym ryzykiem jest eskalacja narracji o zagrożeniach kwantowych (AI/kryptografia), która może wywołać panikę i masowe wycofanie środków z giełd.</p>
+      
+    </div>
+    
+
+    
+    <h3>Na radarze</h3>
+    <p><span class="pill">Rekordowo niskie wynagrodzenie górników (miner pay) – ryzyko przymusowej sprzedaży BTC.</span><span class="pill">Napływy do ETF-ów: Fidelity (+606 mln USD) vs BlackRock (odpływy) – dywergencja wewnątrz sektora instytucjonalnego.</span><span class="pill">Narracja post-kwantowa: 83 organizacje (m.in. Coinbase, PayPal) ogłaszają roadmapy; Coinbase stawia deadline 19.01.2027.</span><span class="pill">Egzodus stakingu Ethereum (2,2 mld USD w kolejce) – potencjalny wpływ na sentyment całego rynku krypto.</span><span class="pill">Ruch &#39;starych monet&#39; Satoshi i rosnące zainteresowanie predykcyjne – sygnał zmienności.</span></p>
+    
+
+    
+    <h3>Skrót wniosków</h3>
+    <ul>
+      
+      <li><b>Zbieżność danych: Mimo &#39;Extreme Fear&#39; i presji od górników, strukturalny popyt z ETF-ów (szczególnie Fidelity) i akumulacja (odpływ z giełd) tworzą podłogę cenową.</b></li>
+      
+      <li><b>Narracja kwantowa przechodzi z fazy spekulacji do fazy implementacji (roadmapy, deadline&#39;y), co może stać się nowym katalizatorem zmienności w Q1 2027.</b></li>
+      
+      <li><b>Rotacja kapitału: Słabość ETH (egzodus stakingu) wspiera dominację BTC, co jest typowe dla faz korekcyjnych.</b></li>
+      
+      <li><b>Dywersyfikacja ryzyka: Inwestorzy powinni monitorować przepływy w</b></li>
+      
+    </ul>
+    
+
+    
+    <h3>Ryzyka</h3>
+    <ul><li>Presja sprzedażowa ze strony górników przy rekordowo niskich dochodach.</li><li>Eskalacja obaw o bezpieczeństwo kryptograficzne (kwantowe/AI) – potencjalny &#39;black swan&#39; dla zaufania do sieci.</li><li>Nierównomierność napływów do ETF-ów (odpływy z BlackRock mogą zniechęcać nowych inwestorów).</li><li>Wysoki poziom &#39;Extreme Fear&#39; (7/100) – ryzyko dalszej dekapitalizacji rynku.</li></ul>
+    
+
+    
+    <h2>Materiały źródłowe okresu</h2>
+    <p class="muted">Nagłówki z całego okna (archiwum + Google News), po polsku. To nie są streszczenia „z wczoraj”.</p>
+    <ul>
+      
+      <li>
+        <span class="article-title"><a href="https://news.bitcoin.com/featured/ethereums-2-2b-staking-exodus-leaves-validators-waiting-27-days/">Egzodus stakingu Ethereum o wartości 2,2 mld USD pozostawia walidatorów w 27-dniowej kolejce</a></span>
+        <span class="src"> (Bitcoin.com News · 2026-12-13)</span>
+        
+        <br /><span class="muted">EN: Ethereum’s $2.2B Staking Exodus Leaves Validators Waiting 27 Days</span>
+        
+        <span class="article-sum">Kolejka wyjściowa z systemu stakingu Ethereum zbliża się do 1,5 mln ETH, co odpowiada wartości około 2,2 mld dolarów. W ciągu zaledwie 10 dni liczba wniosków o wypłatę przez walidatorów wzrosła o 186%, co wydłużyło czas oczekiwania na wypłatę środków do 27 dni.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.bitcoin.com/featured/interest-in-satoshi-nakamoto-skyrockets-without-the-creator-saying-a-word/">Interes o Satoshi Nakamoto gwałtownie rośnie, mimo że twórca Bitcoina milczy</a></span>
+        <span class="src"> (Bitcoin.com News · 2026-12-13)</span>
+        
+        <br /><span class="muted">EN: Interest in Satoshi Nakamoto Skyrockets Without Bitcoin’s Creator Saying a Word</span>
+        
+        <span class="article-sum">Satoshi Nakamoto dominuje w grudniowych rozmowach kryptowalutowych, mimo braku jakiejkolwiek komunikacji ze strony twórcy Bitcoina. Wzrost zainteresowania wynika z ruchów starych monet, rosnących obaw dotyczących kryptografii kwantowej oraz rosnących stawek na rynkach predykcyjnych.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://thedefiant.io/news/defi/re-announces-higher-reusd-spread-and-possible-exit-queue">Re ogłasza wyższy spread reUSD i możliwość uruchomienia kolejki wyjściowej</a></span>
+        <span class="src"> (The Defiant · 2026-12-13)</span>
+        
+        <br /><span class="muted">EN: Re Announces Higher reUSD Spread and Possible Exit Queue</span>
+        
+        <span class="article-sum">Protokół Re poszukuje nadwyżek kapitału na realizację wykupu i informuje, że otworzy kolejkę wyjściową 14 grudnia, jeśli dostępna płynność on-chain zostanie wyczerpana. Decyzja ta ma na celu zabezpieczenie stabilności systemu w obliczu rosnących presji na wypłaty.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://cryptoslate.com/us-spot-bitcoin-etfs-took-in-571-million-this-week-fidelity-alone-drew-606-million/">Amerykańskie ETF-y spot na Bitcoina pozyskały 571 mln USD w tym tygodniu. Tylko Fidelity przyciągnęła 606 mln USD</a></span>
+        <span class="src"> (CryptoSlate · 2026-12-12)</span>
+        
+        <br /><span class="muted">EN: US spot Bitcoin ETFs took in $571 million this week. Fidelity alone drew $606 million</span>
+        
+        <span class="article-sum">Dwie sesje z odpływami kapitału zmniejszyły tygodniowe napływy do grupy ETF-ów, a piątkowy odpływ z funduszu BlackRock zniwelował zyski innych funduszy z połowy tygodnia. Mimo to, fundusz Fidelity wyróżnił się rekordowym napływem wynoszącym 606 mln dolarów.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://cryptopotato.com/coinbase-paypal-and-ripple-among-83-crypto-organizations-pledging-post-quantum-roadmaps/">Coinbase, PayPal i Ripple wśród 83 organizacji kryptowalutowych zobowiązujących się do map drogowych post-kwantowych</a></span>
+        <span class="src"> (CryptoPotato · 2026-12-12)</span>
+        
+        <br /><span class="muted">EN: Coinbase, PayPal, and Ripple Among 83 Crypto Organizations Pledging Post-Quantum Roadmaps</span>
+        
+        <span class="article-sum">Coinbase, PayPal i Ripple dołączyły do grona 83 organizacji kryptowalutowych, które zobowiązały się do publikacji map drogowych dotyczących wdrożenia technologii post-kwantowej. Sygnatariusze obejmują również giełdy takie jak OKX i Crypto.com, co sygnalizuje szeroko zakrojoną reakcję branży na zagrożenia ze strony komputerów kwantowych.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bithub.pl/kryptowaluty/coinbase-petla-43-btc-xbt-fork-bitcoina-replay/">Ktoś cyklicznie wpłaca i wypłaca 43 BTC z Coinbase, wycofując w ten sposób 2 mln USD</a></span>
+        <span class="src"> (BitHub · 2026-12-12)</span>
+        
+        <br /><span class="muted">EN: Ktoś w kółko wpłaca i wypłaca 43 BTC z Coinbase. Wyciągnął tak 2 mln USD</span>
+        
+        <span class="article-sum">Te</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://cryptoslate.com/ethereums-quantum-proposal-could-leave-smaller-validators-without-a-vote-on-transaction-finality/">Ethereum’s quantum proposal could leave smaller validators without a vote on transaction finality</a></span>
+        <span class="src"> (CryptoSlate · 2026-12-12)</span>
+        
+        <span class="article-sum">The Dec. 11 draft reserves up to 6,144 seats for the core, and the stake behind those votes would depend on consolidation. Read the full story on CryptoSlate Understand the crypto stories that matter and what to watch next. Get The Catalyst in your inbox</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://www.theblock.co/news/ecosystems/2026-12-12-bitcoin-cryptographer-says-moving-to-new-signature-cryptography-has-to-be-bitcoins-top-priority-455046">Bitcoin cryptographer says moving to new signature cryptography ‘has to be Bitcoin’s top priority’</a></span>
+        <span class="src"> (The Block · 2026-12-12)</span>
+        
+        <span class="article-sum">Tim Ruffing said the new attack OpenAI and Anthropic found could potentially carry a big one-time cost, after which breaking each key could be cheap.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://pl.beincrypto.com/gornicy-bitcoin-odnotowali-rekordowo-niska-cene-hasha/">Czy kopanie Bitcoin nadal jest opłacalne? Wynagrodzenie górników właśnie osiągnęło najniższy poziom w historii</a></span>
+        <span class="src"> (BeInCrypto PL · 2026-12-12)</span>
+        
+        <span class="article-sum">Górnicy Bitcoin zarabiają obecnie mniej niż kiedykolwiek wcześniej. Tymczasem Bitcoin utrzymuje się pod silną presją w okolicach 46 550 USD w czasie przedłużającej się wyprzedaży. Rekordowo niskie wynagrodzenie może skłonić kolejnych górników do sprzedaży, co zwiększy presję na rynek. Górnicy Bitcoin notują rekordowo niskie dzienne wynagrodzenia Według danych CryptoQuant udostępnionych 11 grudnia,</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://beincrypto.com/bitcoin-miners-record-low-hashprice/">Is Bitcoin Mining Still Profitable? Miner Pay Just Hit an All-Time Low</a></span>
+        <span class="src"> (BeInCrypto EN · 2026-12-12)</span>
+        
+        <span class="article-sum">Bitcoin miners are earning less for their work than at any point in history. Meanwhile, Bitcoin remains under heavy pressure near $46,550 amid a prolonged sell-off. Record-low pay could push more miners to sell coins, adding fresh pressure to the market. Bitcoin Miners Hit a Record Low in Daily Pay According to CryptoQuant data shared on Dec. 11, hashprice has fallen to $20.8 per PH/s. The metric </span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://www.coindesk.com/business/2026/12/12/bitcoin-staking-pioneer-babylon-sees-deposits-plunge-92-in-17-days-as-kraken-exits">Bitcoin staking pioneer Babylon sees deposits plunge 92% in 17 days as Kraken exits</a></span>
+        <span class="src"> (CoinDesk · 2026-12-12)</span>
+        
+        
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bithub.pl/kryptowaluty/bill-gates-ai-kryptografia-bitcoina-cnbc/">Bill Gates: „AI pozwala złamać kryptografię Bitcoina”. Sprawdźmy czy ma rację</a></span>
+        <span class="src"> (BitHub · 2026-12-12)</span>
+        
+        <span class="article-sum">Współzałożyciel Microsoftu twierdzi, że sztuczna inteligencja pozwala już złamać algorytm używany w Bitcoinie, a odbudowa systemów finansowych potrwa pięć lat. Sprawdziliśmy, co musiałoby się stać, żeby to była prawda. Artykuł Bill Gates: „AI pozwala złamać kryptografię Bitcoina”. Sprawdźmy czy ma rację pochodzi z serwisu BitHub.pl .</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://pl.beincrypto.com/cz-agent-ai-kaspa-ledger-luka/">Dlaczego CZ chwali agenta AI, który przemieścił 37,6 mln USD w Kaspa (KAS)?</a></span>
+        <span class="src"> (BeInCrypto PL · 2026-12-12)</span>
+        
+        <span class="article-sum">Agent AI przeniósł około 37,6 mln USD w Kaspa (KAS) z 15 portfeli do własnej opieki w sobotę, mniej niż dzień po tym, jak Ledger ujawnił błąd, który może ujawnić klucze prywatne w aplikacji Kaspa. Założyciel Binance, Changpeng Zhao (CZ), pochwalił tę akcję, choć żadne z oświadczeń nie podaje, czy właściciele prosili o pomoc. Te monety stanowią prawie 6% wartości rynkowej Kaspa, wynoszącej 650 mln </span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://decrypt.co/resources/how-ai-is-hunting-bugs-in-crypto-code-and-cryptography">How AI Is Hunting Bugs in Crypto Code and Cryptography</a></span>
+        <span class="src"> (Decrypt · 2026-12-12)</span>
+        
+        <span class="article-sum">AI models are finding bugs in crypto code and cryptography, a boon for auditors that could also help attackers find weaknesses first.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bitcoinmagazine.com/videos/shinobi-bitcoins-post-quantum-tripwire-design-coercive-users-must-be-free-to-choose">Shinobi: Bitcoin’s Post-Quantum Tripwire Design “Coercive” — Users MUST be Free to Choose</a></span>
+        <span class="src"> (Bitcoin Magazine · 2026-12-12)</span>
+        
+        <span class="article-sum">▶ Bitcoin Magazine Shinobi: Bitcoin’s Post-Quantum Tripwire Design “Coercive” — Users MUST be Free to Choose The core developers’ post-quantum design includes a “tripwire” that could switch off elliptic curve spending. Shinobi, who first called the design “coercive,” explains exactly what he means, why he wants the tripwire removed or made optional, and why users should get maximal optionality whi</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&amp;utm_medium=rss&amp;utm_campaign=rss_partner_inbound">Here’s what happened in crypto today</a></span>
+        <span class="src"> (Cointelegraph · 2026-12-12)</span>
+        
+        <span class="article-sum">Need to know what happened in crypto today? Here is the latest news on daily trends and events impacting Bitcoin price, blockchain, DeFi, Web3 and crypto regulation.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://unchainedcrypto.com/six-revenue-tokens-fell-up-to-30-only-one-got-clearly-cheaper-against-its-payouts/">Six Revenue Tokens Fell Up to 30%. Only One Got Clearly Cheaper Against Its Payouts.</a></span>
+        <span class="src"> (Unchained · 2026-12-11)</span>
+        
+        <span class="article-sum">Crypto has spent most of the past week falling on fears that AI could break the cryptography that protects it. The selling followed a Dec. 2 press release in which the U.S. National Security Agency (NSA) told operators of national security systems to &#34;immediately accelerate the transition&#34; to post-quantum cryptography, newer methods built to withstand future attacks. The agency said AI developers </span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261211a.htm">Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank</a></span>
+        <span class="src"> (Federal Reserve Press · 2026-12-11)</span>
+        
+        <span class="article-sum">Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank</span>
+      </li>
+      
+    </ul>
+
+    
+    <h2>Cudze podsumowania okresu (źródła syntezy)</h2>
+    <p class="muted">Publiczne weekly/monthly wrap — krótki skrót tego, co podkreślali twórcy/portale.</p>
+    <ul>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMifEFVX3lxTE90ZW5ZcjlLcTRaY2FXcTVOeVVRQ1VWZEtMNVpPTFV2R3NrdkpRVGxzR0haZjBkU0d6dVo3Q3BNR2JZSnFnTmZ6V0JONEt6MDE4TGFIcXk4akF4UzZUWEdPUnlmb3FIRnpheFQwTHIxeUJEZVByRGtvRl9DVDY?oc=5">Bitcoin falls below $47K, SEC proposes crypto custody rules, Sui goes post-quantum | Weekly recap - Crypto News</a></span>
+        <span class="src"> (Crypto News · 2026-12-12)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Bitcoin falls below $47K, SEC proposes crypto custody rules, Sui goes post-quantum | Weekly recap Crypto News…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMixgFBVV95cUxNbmZ2NTIxV2lVRHBlNnVnSmwwZVAyWjUzZ3pLOENXX1ZNUkplOW9obE1oVUtTa3RoOWJZNFZTZTk4NUNadnY1QTI3Nmx3N09Jbmd4bGV6RXZkdkkzZEs3b3g2QjNkSF8tTE5jNURUSjA3akNfTmJNOHZiN0paUk1SeHpqUE9oaWcwZ25TdWdLQk43YVE5NUtQeW56aThNcnJVNk9lb0VNLXh6UlRUMENhWDBrWS15QzZ6QWx0M1VxWGdjQ2tRUXc?oc=5">Weekly Recap: CEO favors Bitcoin sales for buybacks and board exit - TradingView</a></span>
+        <span class="src"> (TradingView · 2026-12-07)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Weekly Recap: CEO favors Bitcoin sales for buybacks and board exit TradingView…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMikwFBVV95cUxORVFveXdmS29nUkRqZ2txamRVNHczWHBDMndVLW01ODgtYW0xdmpNS1lnbVRWM1c0dExrSVJacWlXaWtlaUNSRkFTd29scDE1WmRXZjJGd3ZTUGJQcXhnQ3JWMW9KN2NPT0ozWENiWVhudDBXYTBOV3BQZEFzdUdYYzFiV2VQaTNmZkFIYnRVcGVFdUU?oc=5">PlayStation Wrap-Up 2026 Runs to Jan. 8, GT7 Adds 7 Cars - shattered.io</a></span>
+        <span class="src"> (shattered.io · 2026-12-08)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> PlayStation Wrap-Up 2026 Runs to Jan. 8, GT7 Adds 7 Cars shattered.io…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE5zTVQ5ZFZ0TndBdV9pMUxGU0VFb05tNDl1bURTamQyNUxiVzVBOG94RzNPSlA3QndqS2FsbkZzREZKMXp2QUJ2YkRySVdXVnY1YzZvWFFfazhEdG51VVhmSmFQUFpKSTd5c3cxTFB4VEdHMEYw?oc=5">Coinbase Sets Jan. 19 Deadline to Shield All BTC From Quantum - Bitbo</a></span>
+        <span class="src"> (Bitbo · 2026-12-10)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Coinbase Sets Jan. 19 Deadline to Shield All BTC From Quantum Bitbo…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMi4wFBVV95cUxOUEZ2aDBuZmVFRk4zWkIyUWhILVlwYU91dzNXa3BqMHkwNlBXdFJ3LXpwQXB2TWx2eUdtQTA5Ny01QllUV3BQV1ZEQ19tYlZJM3VteURVYjlybjMyVjdIbmNyTUxKNDBPeTJ1Vm56NVk2U2RwV3hsSTBGOHRxN01tdkoya3ZmamRyalNOUGdscUp6N1dOa0hvLXcwLVN6NGhDSUpuRHFkSzVrU0MtendHUGEwWDdIMHVIMmN1ZldMdGxnb2EyX1c0dnNuM01QV2FFOXlTYWlxOFB2NjNwM200VmRoZw?oc=5">Coinbase Sets Jan. 19, 2027 Deadline to Make Stored Bitcoin Quantum-Resistant: 6 outlets compared - NewsCord</a></span>
+        <span class="src"> (NewsCord · 2026-12-10)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Coinbase Sets Jan. 19, 2027 Deadline to Make Stored Bitcoin Quantum-Resistant: 6 outlets compared NewsCord…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMizAFBVV95cUxOV2FiUlFtR2JuMUh6bjVPd2dhMGhfRXUzbllWcTBKdnJ0ZnlVcER2dGRzYUNIeEZkdlE5aGNhS05oQ19FMWFBUGY4NVhFSEN5QUpCY2MwZ1BlRFZWTHRLNnpwbFVUWlliay1NX0M4LUFHRld3RXpKU3BKYXdrYl8yWXZ4OUZzMTJJTllrQ1AtRnBTUC1peTNLUGotVmhnU1JmLXNKMF9BQ0tFcGhCcllsdUkwWGFoMFoyRXpuUEhLbnhnUUNqMklhNVIwTTI?oc=5">Weekly Recap: ETH holdings and staking revenue and crypto-holder losses - TradingView</a></span>
+        <span class="src"> (TradingView · 2026-12-07)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Weekly Recap: ETH holdings and staking revenue and crypto-holder losses TradingView…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMi1wFBVV95cUxNbU1kQU5oVENGQ3V3VGpJY2d2UTR5bnk2R2o3OHQ4cVdrd1gzN2IwSGxxUzk4eVdyWnM1U215RUxQRHlBRmR6dDhCeWRTbjlvZmY3ZDdteXpvR1dnbjlsejF4TlZpXzlaWTdmNmVYSjE3NjlMUGw0aFZuYzNWZ0hVa3hhM1g0TXZTNWVRYTZBclNPOE1ld1h4b2h4NGtYTTF5aHd4ampfTE5TWG9NSmhPbkFTZHZXNnoxb3A0OU1aT09XdzB6Rk5IdFZYTzNHaEdPN1I5RTl5WQ?oc=5">Cathie Wood&#39;s Ark Invest weekly recap: Coinbase and Circle bought; Illumina, BYD Co., and Kaspi.kz liquidated - Seeking Alpha</a></span>
+        <span class="src"> (Seeking Alpha · 2026-12-07)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Cathie Wood&#39;s Ark Invest weekly recap: Coinbase and Circle bought; Illumina, BYD Co., and Kaspi.kz liquidated Seeking Alpha…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE00ZEl0VF9iV2NoamUxSDRSMHFBTzNRS3VKSjU0a0NFeXB4NXRxTHczeEppU09fMWVXa3Zmd2NrYkhpV2F4ZExCRnd2bzBuZmdYaElBSVNZczE2ZVNXMnFzSzRRLWpGTl8ybFE?oc=5">BitBetWin Review December 2026: $20 Bonus, Crypto &amp; Risks - GamingToday</a></span>
+        <span class="src"> (GamingToday · 2026-12-08)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> BitBetWin Review December 2026: $20 Bonus, Crypto &amp; Risks GamingToday…</span>
+      </li>
+      
+    </ul>
+    
+
+    
+    <h2>Tematy dyskusji w okresie</h2>
+    <p><span class="pill">Zagrożenia ze strony komputerów kwantowych i plany migracji do kryptografii post-kwantowej (Coinbase, 83 organizacje)</span><span class="pill">Rekordowo niskie wynagrodzenie górników Bitcoin i ryzyko dalszych wyprzedaży</span><span class="pill">Egzodus 1,5 mln ETH z systemu stakingu i wydłużenie czasu wypłat do 27 dni</span><span class="pill">Napływy do ETF-ów spot na Bitcoina, w tym rekordowy wynik funduszu Fidelity</span><span class="pill">Ruchy starych monet Satoshi Nakamoto i spekulacje na rynkach predykcyjnych</span></p>
+    
+    
+
+    <h2>Źródła</h2>
+    <ul class="src">
+      <li>CoinGecko (BTC/ETH + top 10 / OHLC okresu), NBP, alternative.me, mempool.space, Yahoo (^TNX)</li>
+      <li>XOOMAR ETF flows (+ fallback Farside), CryptoDataAPI exchange netflow</li>
+      <li>RSS krypto (PL/EN, filtr świeżości + tematu), BitcoinTalk, TradingView, Google News (wydarzenia + cudze wrapy okresu)</li>
+    </ul>
+  </div>
+
+  <script>
+    function bootTv(containerId, symbol) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (typeof TradingView === 'undefined') {
+        el.innerHTML = '<p class="muted" style="padding:12px">Widget TradingView niedostępny w tej przeglądarce — użyj przycisku poniżej.</p>';
+        return;
+      }
+      new TradingView.widget({
+        container_id: containerId,
+        symbol: symbol,
+        interval: 'D',
+        timezone: 'Europe/Warsaw',
+        theme: 'light',
+        style: '1',
+        locale: 'pl',
+        toolbar_bg: '#f6f4ef',
+        enable_publishing: false,
+        allow_symbol_change: true,
+        hide_side_toolbar: false,
+        studies: ['MASimple@tv-basicstudies', 'RSI@tv-basicstudies'],
+        width: '100%',
+        height: 520
+      });
+    }
+    (function loadTv() {
+      const s = document.createElement('script');
+      s.src = 'https://s3.tradingview.com/tv.js';
+      s.onload = function () {
+        bootTv('tv-widget', 'BITSTAMP:BTCUSD');
+        bootTv('tv-widget-eth', 'BITSTAMP:ETHUSD');
+      };
+      s.onerror = function () {
+        bootTv('tv-widget', 'BITSTAMP:BTCUSD');
+        bootTv('tv-widget-eth', 'BITSTAMP:ETHUSD');
+      };
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>
