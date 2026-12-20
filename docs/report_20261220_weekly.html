@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Podsumowanie tygodnia</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --text: #1d1d1f;
+      --secondary: #6e6e73;
+      --hairline: rgba(0, 0, 0, 0.08);
+      --blue: #0071e3;
+      --green: #34c759;
+      --red: #ff3b30;
+      --orange: #ff9f0a;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.47;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 40px 20px 72px; }
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.022em;
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.016em;
+      margin: 40px 0 14px;
+      padding: 0;
+      border: none;
+    }
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 22px 0 10px;
+      color: var(--text);
+    }
+    .muted { color: var(--secondary); font-size: 0.92rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 16px 16px 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi b {
+      display: block;
+      margin-top: 6px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .kpi span {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    ul { padding-left: 1.15rem; margin: 0.4rem 0 0; }
+    li { margin: 0.85rem 0; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img.chart {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .btn {
+      display: inline-block;
+      margin: 10px 10px 10px 0;
+      padding: 11px 18px;
+      background: var(--text);
+      color: #fff !important;
+      text-decoration: none !important;
+      border-radius: 980px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .btn:hover { opacity: 0.88; }
+    .src { font-size: 0.86rem; color: var(--secondary); }
+    .article-title { font-weight: 600; }
+    .article-sum {
+      display: block;
+      margin-top: 6px;
+      color: var(--text);
+      font-size: 0.98rem;
+      line-height: 1.5;
+      opacity: 0.92;
+    }
+    .note {
+      background: rgba(0, 113, 227, 0.06);
+      border: 1px solid rgba(0, 113, 227, 0.14);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text);
+      padding: 5px 11px;
+      margin: 3px 5px 3px 0;
+      border-radius: 980px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .outlook {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 18px 18px 14px;
+      margin: 12px 0;
+      box-shadow: var(--shadow);
+    }
+    .outlook h3 { margin-top: 0; }
+    .outlook p { margin: 0.45rem 0 0.7rem; }
+    table.econ-cal {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin: 8px 0 18px;
+    }
+    table.econ-cal th, table.econ-cal td {
+      padding: 10px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: top;
+    }
+    table.econ-cal th {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(0,0,0,0.03);
+    }
+    table.econ-cal tr:last-child td { border-bottom: none; }
+    .impact-high { color: var(--red); font-weight: 600; }
+    .impact-medium { color: var(--orange); font-weight: 600; }
+    .impact-low { color: var(--secondary); font-weight: 500; }
+    .cal-num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .thread { margin: 0.75rem 0 1.05rem; }
+    .thread .label { font-weight: 600; }
+    .trend-up { color: var(--green); font-weight: 600; }
+    .trend-down { color: var(--red); font-weight: 600; }
+    .trend-side { color: var(--orange); font-weight: 600; }
+    #tv-widget, #tv-widget-eth {
+      width: 100%;
+      height: 520px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    table.top10 { font-size: 0.88rem; }
+    table.top10 td.num { text-align: right; white-space: nowrap; }
+    table.etf {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    table.etf th, table.etf td {
+      border-bottom: 1px solid var(--hairline);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    table.etf tr:last-child td { border-bottom: none; }
+    table.etf th {
+      background: rgba(0, 0, 0, 0.02);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Podsumowanie tygodnia</h1>
+    <p class="muted">Wygenerowano: 2026-12-20T06:46:22+01:00 · <a href="archiwum.html">archiwum dni</a></p>
+    
+    <p class="note">Zakres analizy: <b>14.12.2026</b> → <b>20.12.2026</b> (Podsumowanie tygodnia). To osobne podsumowanie okresu — nie kopia raportu dziennego.</p>
+    
+
+    
+    <p class="muted">AI: groq / qwen/qwen3.8-27b</p>
+    
+
+    
+    
+    <h2>Trajektoria okresu</h2>
+    <div class="grid">
+      <div class="kpi"><span>BTC start</span><b>47 952.00</b></div>
+      <div class="kpi"><span>BTC koniec</span><b>46 464.00</b></div>
+      <div class="kpi"><span>BTC min</span><b>42 516.00</b></div>
+      <div class="kpi"><span>BTC max</span><b>48 018.00</b></div>
+      <div class="kpi"><span>BTC zmiana w okresie</span><b>-3.10%</b></div>
+      <div class="kpi"><span>ETH zmiana w okresie</span><b>+4.75%</b></div>
+    </div>
+    
+    <div class="outlook"><p>Tydzień przyniósł wyraźną korektę cenową Bitcoina, który spadł z poziomu 47 952 USD do 46 464 USD, co oznacza spadek o około 3,1%. W trakcie okresu BTC testował istotne wsparcia, schodząc do minimum 42 516 USD, zanim odbił w kierunku 48 018 USD, co sugeruje silną walkę o utrzymanie trendu wzrostowego. Ethereum wykazało się większą odpornością, zyskując 4,75% i kończąc tydzień na poziomie 1 546,78 USD, co wskazuje na rotację kapitału wewnątrz rynku. Dynamika cenowa była zmienne, z wyraźnymi falami spadkowymi w połowie tygodnia, które zostały częściowo skorygowane w ostatnich dniach.</p></div>
+    
+    
+
+    <h2>Cena na koniec okresu</h2>
+    <h3>Bitcoin (BTC)</h3>
+    <div class="grid">
+      <div class="kpi"><span>BTC / USD</span><b>46 373.00</b></div>
+      <div class="kpi"><span>BTC / EUR</span><b>43 468.00</b></div>
+      <div class="kpi"><span>BTC / PLN</span><b>192 869.00</b></div>
+      <div class="kpi"><span>USD/PLN (NBP)</span><b>4.1458</b></div>
+      <div class="kpi"><span>EUR/PLN (NBP)</span><b>4.4470</b></div>
+    </div>
+    <p class="muted" style="margin-top:12px">Zmiana <b>ceny BTC względem USD</b>:</p>
+    <div class="grid">
+      <div class="kpi"><span>BTC vs USD — 24h</span><b>-1.25%</b></div>
+      <div class="kpi"><span>BTC vs USD — 7 dni</span><b>-3.57%</b></div>
+      <div class="kpi"><span>BTC vs USD — 30 dni</span><b>-24.55%</b></div>
+    </div>
+
+    <h3>Ethereum (ETH)</h3>
+    <div class="grid">
+      <div class="kpi"><span>ETH / USD</span><b>1 542.70</b></div>
+      <div class="kpi"><span>ETH / EUR</span><b>1 446.03</b></div>
+      <div class="kpi"><span>ETH / PLN</span><b>6 416.16</b></div>
+    </div>
+    <p class="muted" style="margin-top:12px">Zmiana <b>ceny ETH względem USD</b>:</p>
+    <div class="grid">
+      <div class="kpi"><span>ETH vs USD — 24h</span><b>-1.08%</b></div>
+      <div class="kpi"><span>ETH vs USD — 7 dni</span><b>+4.64%</b></div>
+      <div class="kpi"><span>ETH vs USD — 30 dni</span><b>-10.59%</b></div>
+    </div>
+
+    <h2>Wskaźniki</h2>
+    <h3>Wspólne / makro</h3>
+    <div class="grid">
+      <div class="kpi"><span>Fear &amp; Greed</span><b>13 (Extreme Fear)</b></div>
+      <div class="kpi"><span>US 10Y</span><b>4.98%</b></div>
+      <div class="kpi"><span>Hashrate BTC</span><b>921.39 EH/s</b></div>
+      <div class="kpi"><span>Halving — bloki pozostałe</span><b>69116</b></div>
+      <div class="kpi"><span>Halving — ok. dni / data</span><b>480 dni · 2028-04-13</b></div>
+    </div>
+    <p class="src">Następny halving przy bloku 1050000. Zostało 69116 bloków (~480 dni, ok. 2028-04-13). Obecna wysokość: 980884.</p>
+
+    <h3>Bitcoin</h3>
+    <div class="grid">
+      <div class="kpi"><span>Volume 24h (USD)</span><b>16 328 871 707</b></div>
+      <div class="kpi"><span>Market cap (USD)</span><b>933 446 932 065</b></div>
+      <div class="kpi"><span>Dominacja BTC</span><b>53.21%</b></div>
+    </div>
+
+    <h3>Ethereum</h3>
+    <div class="grid">
+      <div class="kpi"><span>Volume 24h (USD)</span><b>6 501 251 594</b></div>
+      <div class="kpi"><span>Market cap (USD)</span><b>188 745 949 147</b></div>
+      <div class="kpi"><span>Dominacja ETH</span><b>10.76%</b></div>
+    </div>
+
+    
+    <h2>Top 10 kryptowalut (CoinGecko)</h2>
+    <p class="muted">Ranking wg kapitalizacji rynkowej — cena, zmiany 24h/7d, market cap, wolumen (jak na CoinGecko).</p>
+    <table class="etf top10">
+      <tr>
+        <th>#</th><th>Nazwa</th><th>Cena USD</th><th>24h</th><th>7d</th><th>Market cap</th><th>Vol 24h</th>
+      </tr>
+      
+      <tr>
+        <td>1</td>
+        <td><b>BTC</b> · Bitcoin</td>
+        <td class="num">46 375.00</td>
+        <td class="num neg">-1.39%</td>
+        <td class="num neg">-3.31%</td>
+        <td class="num">933 274 463 721</td>
+        <td class="num">16 325 764 729</td>
+      </tr>
+      
+      <tr>
+        <td>2</td>
+        <td><b>ETH</b> · Ethereum</td>
+        <td class="num">1 542.77</td>
+        <td class="num neg">-1.39%</td>
+        <td class="num pos">+4.97%</td>
+        <td class="num">188 711 872 745</td>
+        <td class="num">6 501 096 328</td>
+      </tr>
+      
+      <tr>
+        <td>3</td>
+        <td><b>USDT</b> · Tether</td>
+        <td class="num">1.00</td>
+        <td class="num pos">+0.01%</td>
+        <td class="num neg">-0.03%</td>
+        <td class="num">170 069 189 904</td>
+        <td class="num">26 668 061 756</td>
+      </tr>
+      
+      <tr>
+        <td>4</td>
+        <td><b>USDC</b> · USDC</td>
+        <td class="num">1.00</td>
+        <td class="num pos">+0.00%</td>
+        <td class="num neg">-0.02%</td>
+        <td class="num">69 319 109 480</td>
+        <td class="num">6 359 720 233</td>
+      </tr>
+      
+      <tr>
+        <td>5</td>
+        <td><b>BNB</b> · BNB</td>
+        <td class="num">449.29</td>
+        <td class="num neg">-0.79%</td>
+        <td class="num neg">-0.84%</td>
+        <td class="num">59 085 129 103</td>
+        <td class="num">267 475 862</td>
+      </tr>
+      
+      <tr>
+        <td>6</td>
+        <td><b>XRP</b> · XRP</td>
+        <td class="num">0.78</td>
+        <td class="num neg">-1.47%</td>
+        <td class="num neg">-0.11%</td>
+        <td class="num">49 743 780 422</td>
+        <td class="num">955 723 795</td>
+      </tr>
+      
+      <tr>
+        <td>7</td>
+        <td><b>SOL</b> · Solana</td>
+        <td class="num">59.22</td>
+        <td class="num neg">-1.46%</td>
+        <td class="num pos">+2.96%</td>
+        <td class="num">35 284 957 545</td>
+        <td class="num">1 837 132 526</td>
+      </tr>
+      
+      <tr>
+        <td>8</td>
+        <td><b>FIGR_HELOC</b> · Figure Heloc</td>
+        <td class="num">1.06</td>
+        <td class="num pos">+3.14%</td>
+        <td class="num pos">+0.52%</td>
+        <td class="num">30 386 536 285</td>
+        <td class="num">4 518 359</td>
+      </tr>
+      
+      <tr>
+        <td>9</td>
+        <td><b>TRX</b> · TRON</td>
+        <td class="num">0.28</td>
+        <td class="num pos">+0.33%</td>
+        <td class="num pos">+3.18%</td>
+        <td class="num">26 916 620 410</td>
+        <td class="num">164 025 023</td>
+      </tr>
+      
+      <tr>
+        <td>10</td>
+        <td><b>HYPE</b> · Hyperliquid</td>
+        <td class="num">65.88</td>
+        <td class="num neg">-0.28%</td>
+        <td class="num pos">+9.53%</td>
+        <td class="num">15 502 165 614</td>
+        <td class="num">493 948 150</td>
+      </tr>
+      
+    </table>
+    
+
+    <h2>ETF BTC — zakupy / sprzedaż</h2>
+    <p class="muted">Źródło aktualne: XOOMAR (holdings emitentów). Zielone = napływ, czerwone = odpływ. Wykres: dni + tygodnie.</p>
+    
+    
+    <h3>Rozbicie ostatniego dnia (2026-12-18)</h3>
+    <table class="etf">
+      <tr><th>Ticker</th><th>Emitent</th><th>Flow (mln USD)</th></tr>
+      
+      <tr>
+        <td>BITB</td>
+        <td>Bitwise</td>
+        <td class="pos">+0.00</td>
+      </tr>
+      
+      <tr>
+        <td>IBIT</td>
+        <td>iShares (BlackRock)</td>
+        <td class="pos">+19.22</td>
+      </tr>
+      
+    </table>
+    
+    <p class="src">XOOMAR (darmowe API, dane z plików holdings emitentów): ostatni dzień 2026-12-18, suma IBIT+BITB+ARKB… ≈ +19.2 mln USD. Rozbicie dnia: BITB +0.0m, IBIT +19.2m. Źródło: https://xoomar.com/markets/api/etf-flows</p>
+
+    
+    <h2>Przepływy — kontekst na koniec okresu</h2>
+    <p class="muted">Skrót netflow (snapshot). Pełna interpretacja okresu jest w sekcji AI — nie kopiujemy tu raportu dziennego.</p>
+    <div class="grid">
+      <div class="kpi"><span>Net 24h</span><b>-105.9 BTC</b></div>
+      <div class="kpi"><span>Net 7d</span><b>+302.4 BTC</b></div>
+      <div class="kpi"><span>Bias 24h</span><b>odpływ z giełd (często akumulacja / cold storage)</b></div>
+      <div class="kpi"><span>Bias 7d</span><b>napływ na giełdy (często presja sprzedaży)</b></div>
+    </div>
+    <p class="src">Netflow giełdowy BTC (CryptoDataAPI): 24h -105.9 BTC, 7d +302.4 BTC. Plus = napływ NA giełdy; minus = odpływ Z giełd. Bias 24h: odpływ z giełd (często akumulacja / cold storage). Bias 7d: napływ na giełdy (często presja sprzedaży).</p>
+    
+
+    <h2>Wykres BTC</h2>
+    <p class="muted">TradingView — okresy i wskaźniki przełączasz w widgetcie.</p>
+    <div id="tv-widget"></div>
+    <p>
+      <a class="btn" href="https://www.tradingview.com/chart/?symbol=BITSTAMP%3ABTCUSD" target="_blank" rel="noopener">Otwórz TradingView BTC</a>
+    </p>
+
+    <h2>Wykres ETH</h2>
+    <p class="muted">TradingView — okresy i wskaźniki przełączasz w widgetcie.</p>
+    <div id="tv-widget-eth"></div>
+    <p>
+      <a class="btn" href="https://www.tradingview.com/chart/?symbol=BITSTAMP%3AETHUSD" target="_blank" rel="noopener">Otwórz TradingView ETH</a>
+    </p>
+
+    <h2>Podsumowanie tygodnia — analiza AI</h2>
+    
+    <p><b>Tydzień pod znakiem skrajnego strachu: BTC testuje 42,5 tys. USD, a regulacje w Dubaju i Francji kształtują nowy porządek</b></p>
+    
+
+    
+    <div class="outlook">
+      <h3>Kluczowe wydarzenia okresu</h3>
+      
+      <div class="thread">
+        <div class="label">• Gwałtowny spadek BTC do 42,5 tys. USD i odbicie <span class="muted">(14-18.12.2026)</span></div>
+        <div>Bitcoin stracił ponad 3% w skali tygodnia, testując lokalne dno na poziomie 42 516 USD. Ruch ten zbiegł się z napływem 302 BTC na giełdy (presja sprzedażowa) oraz skrajnym strachem na rynku (Fear &amp; Greed 13), co sygnalizowało silną realizację zysków lub paniczną sprzedaż.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Francja wycofuje kontrowersyjne podatki od krypto z budżetu 2027 <span class="muted">(19.12.2026)</span></div>
+        <div>Decyzja Paryża o rezygnacji z planowanych zmian podatkowych dla aktywów cyfrowych uspokoiła europejskich inwestorów. Był to kluczowy czynnik regulacyjny, który mógł przyczynić się do stabilizacji nastrojów w końcówce tygodnia, mimo wciąż niskich sentymentów.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Wyciek danych klientów Ledgera i ostrzeżenie szwedzkiej policji <span class="muted">(19.12.2026)</span></div>
+        <div>Wyciek danych (imiona, e-maile, szczegóły zamówień) z systemu Yotpo używanego przez Ledgera wywołał falę niepokojów o bezpieczeństwo. Szwedzka policja ostrzegła przed rosnącą liczbą napadów na posiadaczy krypto, co podważyło zaufanie do jednego z liderów rynku portfeli sprzętowych.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Dubaj licencjonuje Bitget i zaostrza wymogi dla stablecoinów (DIFC) <span class="muted">(19-20.12.2026)</span></div>
+        <div>ZEA formalizują rynek, przyznając Bitget licencję na handel marżowy, jednocześnie wprowadzając surowe testy rezerw dla stablecoinów (DIFC). Analiza wykazała, że rezerwy USDT z września nie spełniałyby nowych norm, co stawia Tethera pod presją transparentności.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Eksploity w audytowanych protokołach DeFi (Panoptic i EVAA) <span class="muted">(19.12.2026)</span></div>
+        <div>Utrata ponad 1,5 mln USD w dwóch niezależnych atakach na protokoły, które przeszły audyty, pokazała ograniczenia obecnych metod bezpieczeństwa. To sygnał ostrzegawczy dla sektora DeFi, że certyfikaty bezpieczeństwa nie gwarantują odporności na nowe typy luk.</div>
+      </div>
+      
+      <div class="thread">
+        <div class="label">• Odpływy z ETF-ów XRP i napływy do BTC <span class="muted">(19.12.2026)</span></div>
+        <div>Mimo odbicia ceny XRP, fundusze ETF zanotowały najgorsze miesięczne odpływy, co wskazuje na słabnący popyt instytucjonalny na altcoiny. W tym samym czasie BTC notował dodatni net</div>
+      </div>
+      
+    </div>
+    
+
+    
+
+    
+
+    
+    <div class="outlook">
+      <h3>Obraz rynku</h3>
+      <p>Rynek kryptowalut charakteryzował się silnym sentymentem strachu, co potwierdza wskaźnik Fear &amp; Greed na poziomie 13 (Extreme Fear). Dominacja Bitcoina utrzymywała się na poziomie około 53,2%, co wskazuje na to, że kapitał nie uciekał masowo do altcoinów, mimo ich lepszych wyników procentowych. Napływy do ETF-ów były skromne (ok. 19 mln USD w ostatnim odczycie), co sugeruje ostrożność inwestorów instytucjonalnych w obliczu niepewności makroekonomicznej. Sytuację komplikowały negatywne sygnały z sektora DeFi, takie jak exploity w protokołach Panoptic i EVAA, oraz incydent bezpieczeństwa w Ledgerze, które podważyły zaufanie do infrastruktury rynku.</p>
+    </div>
+    
+
+    
+    <div class="outlook">
+      <h3>Makro a Bitcoin</h3>
+      <p>Wzrosty stóp procentowych przez BOJ i ECB, o których wspomina cotygodniowy przegląd CryptoRank, wywierały presję na ryzykowne aktywa, w tym kryptowaluty. Wysokie rentowności obligacji skarbowych USA (US10Y na poziomie 4,98%) stanowiły dodatkowy czynnik hamujący popyt na BTC, przyciągając kapitał do bezpieczniejszych aktywów. Mimo to, decyzja Francji o wycofaniu kontrowersyjnych planów podatkowych dla krypto w budżecie na 2027 rok mogła częściowo złagodzić nastroje regulacyjne w Europie. Ogólny obraz makroekonomiczny pozostaje trudny dla wzrostów, wymuszając na rynku konsolidację i testowanie dołków.</p>
+    </div>
+    
+
+    
+    <div class="outlook">
+      <h3>Wieloryby / przepływy giełdowe</h3>
+      <p>Analiza przepływów giełdowych wskazuje na mieszane sygnały: w skali 7 dni odnotowano napływ 302,4 BTC na giełdy, co często sygnalizuje presję sprzedażową, podczas gdy w ostatnich 24 godzinach zanotowano odpływ 105,9 BTC, sugerujący krótkoterminową akumulację lub przenoszenie środków do cold storage. Takie wahania wskazują na aktywną rotację pozycji przez duże podmioty, które wykorzystują zmienność cenową do optymalizacji swoich portfeli. Brak jednoznacznego trendu w przepływach wielorybów utrudnia precyzyjną prognozę krótkoterminową, ale sugeruje, że rynek jest w fazie równowagi między podażą a popytem.</p>
+    </div>
+    
+
+    
+    <div class="outlook">
+      <h3>Scenariusze zachowania BTC</h3>
+      <p class="muted">To scenariusze analityczne na podstawie newsów i wskaźników — nie rekomendacja inwestycyjna.</p>
+      
+      <p><b>Bazowy:</b> Konsolidacja w strefie 44.000–48.000 USD. Rynek balansuje między presją sprzedażową wynikającą z napływu BTC na giełdy (+302 BTC w 7 dni) a wsparciem płynnościowym z ETF-ów. Cena testuje dolne ograniczenia tygodnia (42.516 USD), ale brak silnego katalizatora do wybicia w dół sugeruje utrzymanie się w wąskim kanale do czasu decyzji makro.</p>
+      
+      
+      <p><b>Optymistyczny:</b> Przełamanie oporu 48.000 USD po potwierdzeniu odbicia z poziomu 42.500 USD. Kluczowe wsparcie dają pozytywne sygnały regulacyjne (Francja rezygnuje z podatków, Dubaj licencjonuje Bitget) oraz akumulacja przez korporacje (Strategy, ASST). Odbicie może przyciągnąć popyt spekulacyjny, pchając cenę w stronę 50.000 USD.</p>
+      
+      
+      <p><b>Pesymistyczny:</b> Wybicie poniżej 42.500 USD w wyniku realizacji zysków przez wieloryby (napływ na giełdy) oraz dalszego wzrostu stóp procentowych (BOJ/ECB). W połączeniu z ekstremalnym strachem (Fear &amp; Greed 13) i incydentami bezpieczeństwa (Ledger, upadłość giełdy) może dojść do korekty w stronę 40.000 USD.</p>
+      
+    </div>
+    
+
+    
+    <h3>Na radarze</h3>
+    <p><span class="pill">Napływ 302,4 BTC na giełdy w ciągu 7 dni – sygnał potencjalnej presji sprzedażowej, mimo krótkoterminowego odpływu w ostatnich 24h.</span><span class="pill">Regulacje: Francja wycofuje kontrowersyjne podatki krypto z budżetu 2027, a Dubaj licencjonuje Bitget – poprawa sentymentu instytucjonalnego w Europie i na Bliskim Wschodzie.</span><span class="pill">Akumulacja korporacyjna: Strategy kupuje 500 BTC, ASST 758 BTC, BitFuFu zwiększa holdings o 23,9% – strukturalne wsparcie popytu.</span><span class="pill">Bezpieczeństwo: Wyciek danych z Ledgera (Yotpo) i ostrzeżenia szwedzkiej policji o napadach na posiadaczy krypto – wzrost ryzyka operacyjnego i nieufności detalicznej.</span><span class="pill">Makro: Podwyżki stóp przez BOJ i ECB oraz rentowność US10Y na poziomie ~4,98% – presja na ryzykowne aktywa.</span></p>
+    
+
+    
+    <h3>Skrót wniosków</h3>
+    <ul>
+      
+      <li><b>Tydzień charakteryzował się dużą zmiennością: BTC spadł o 3,1% do 46.464 USD, testując minimum 42.516 USD, podczas gdy</b></li>
+      
+    </ul>
+    
+
+    
+    <h3>Ryzyka</h3>
+    <ul><li>Dalszy napływ BTC na giełdy może przekształcić się w falę sprzedaży, szczególnie przy braku silnego popytu z ETF-ów.</li><li>Incydenty bezpieczeństwa (Ledger, upadłość giełdy, exploity DeFi) mogą pogłębić &#39;Extreme Fear&#39; i wywołać panikę wśród detalicznych inwestorów.</li><li>Jastrzębia polityka monetarna (BOJ/ECB) może ograniczyć apetyt na ryzyko, co jest niekorzystne dla BTC w krótkim terminie.</li><li>Rozbieżność między ceną a przepływami ETF (np. XRP ETF notują odpływy mimo wzrostu ceny) może wskazywać na słabnący popyt instytucjonalny w szerszym rynku krypto.</li></ul>
+    
+
+    
+    <h2>Materiały źródłowe okresu</h2>
+    <p class="muted">Nagłówki z całego okna (archiwum + Google News), po polsku. To nie są streszczenia „z wczoraj”.</p>
+    <ul>
+      
+      <li>
+        <span class="article-title"><a href="https://cryptoslate.com/why-rlusd-meets-dubais-new-difc-rule-and-usdts-september-reserves-would-fall-short/">Dlaczego RLUSD spełnia nowe zasady DIFC w Dubaju, a rezerwy USDT z września byłyby niewystarczające</a></span>
+        <span class="src"> (CryptoSlate · 2026-12-20)</span>
+        
+        <br /><span class="muted">EN: Why RLUSD meets Dubai’s new DIFC rule and USDT’s September reserves would fall short</span>
+        
+        <span class="article-sum">Stablecoin RLUSD zachowuje swój status regulacyjny w Dubaju, ponieważ nowa definicja DIFC wprowadza test rezerw dla płatności i rozliczeń handlowych. Z kolei analiza wykazuje, że rezerwy Tether (USDT) z września nie spełniłyby tych nowych, zaostrzonych wymogów. To podkreśla rosnące znaczenie transparentności rezerw w regulacjach rynków wschodzących.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.bitcoin.com/regulation-and-legal/an-exchange-has-filed-for-bankruptcy-how-do-you-protect-your-claim/">Giełda złożyła wniosek o upadłość. Jak chronić swoje roszczenia?</a></span>
+        <span class="src"> (Bitcoin.com News · 2026-12-20)</span>
+        
+        <br /><span class="muted">EN: An Exchange Has Filed for Bankruptcy. How Do You Protect Your Claim?</span>
+        
+        <span class="article-sum">Artykuł omawia kroki prawne, które inwestorzy powinni podjąć po upadłości giełdy kryptowalut, aby skutecznie zgłosić swoje roszczenia. Specjaliści z Kelman Law wyjaśniają, jak nawigować po złożonym procesie upadłościowym w sektorze aktywów cyfrowych. Kluczowe jest szybkie działanie i zrozumienie hierarchii wierzycieli w celu maksymalizacji szans na odzyskanie środków.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://cryptopotato.com/terras-do-kwon-resurfaces-as-prison-clip-goes-viral-and-sentencing-typo-sparks-buzz/">Do Kwon z Terra ponownie w centrum uwagi po wiralowym nagraniu z więzienia i błędzie w wyroku</a></span>
+        <span class="src"> (CryptoPotato · 2026-12-20)</span>
+        
+        <br /><span class="muted">EN: Terra’s Do Kwon Resurfaces as Prison Clip Goes Viral and Sentencing Typo Sparks Buzz</span>
+        
+        <span class="article-sum">Do Kwon, współzałożyciel Terraform Labs, który odsiaduje 15-letni wyrok za upadek projektu o wartości 40 mld USD, stał się tematem dyskusji po opublikowaniu nagrania z więzienia. W sieci pojawiły się niepotwierdzone doniesienia o preferencyjnym traktowaniu skazanego oraz błędy w dokumentacji wyroku. Sprawa wywołała burzę w społeczności krypto, podważając zaufanie do sprawiedliwości w przypadku dużych oszustw.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.bitcoin.com/regulation-and-legal/dubai-licenses-bitget-for-crypto-exchange-and-retail-margin-trading/">Dubaj licencjonuje Bitget na giełdę krypto i handel marżowy dla detalistów</a></span>
+        <span class="src"> (Bitcoin.com News · 2026-12-20)</span>
+        
+        <br /><span class="muted">EN: Dubai Licenses Bitget for Crypto Exchange and Retail Margin Trading</span>
+        
+        <span class="article-sum">Dubaj przyznał lokalnemu podmiotowi Bitget licencję na prowadzenie giełdy kryptowalut, obejmującą handel marżowy dla inwestorów indywidualnych. Klienci z ZEA będą mogli korzystać z dedykowanej platformy i przesyłać środki w dirhamach po otrzymaniu pełnej akceptacji regulacyjnej. To kolejny krok w kierunku formalizacji rynku krypto na Bliskim Wschodzie.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://thedefiant.io/news/security/hashstone-challenges-waystone-on-bitcoin-wallet-choice">Hashstone kwestionuje Waystone w kwestii wyboru portfela Bitcoin</a></span>
+        <span class="src"> (The Defiant · 2026-12-20)</span>
+        
+        <br /><span class="muted">EN: Hashstone Challenges Waystone on Bitcoin Wallet Choice</span>
+        
+        <span class="article-sum">Wczesna propozycja soft-forka dodaje krzywą P-521 do Hashcover, jednocześnie pozwalając portfelom na używanie podpisów Schnorra na istniejącej krzywej Bitcoin do codziennych wydatków. Rozwiązanie to przewiduje osobny mechanizm backupu, co wywołuje debatę o optymalnym podejściu do bezpieczeństwa portfeli. Hashstone i Waystone prezentują przeciwne wizje ewolucji standardów portfeli Bitcoin.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://cryptopotato.com/names-emails-and-order-details-ledger-warns-customers-of-another-security-incident/">Names, Emails, and Order Details: Ledger Warns Customers of Another Security Incident</a></span>
+        <span class="src"> (CryptoPotato · 2026-12-19)</span>
+        
+        <span class="article-sum">Hardware wallet manufacturing giant Ledger told customers at the end of the week that some of their records were obtained by an unauthorized third party at Yotpo, the provider it uses to manage product reviews. The company said its own website and systems were not affected, but the records may include order details that could help scammers pose as Ledger support. Latest Warning Multiple users star</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://pl.beincrypto.com/francja-2027-budzet-zasady-opodatkowania-krypto/">Francja rezygnuje z kontrowersyjnych planów opodatkowania kryptowalut w swoim budżecie na 2027 rok</a></span>
+        <span class="src"> (BeInCrypto PL · 2026-12-19)</span>
+        
+        <span class="article-sum">Francja przyjęła swój budżet na 2027 rok bez kilku proponowanych zmian dotyczących podatków od kryptowalut, co uspokoiło inwestorów posiadających aktywa cyfrowe i stablecoiny w całej Europie. Francuscy inwestorzy kryptowalut nadal mogą zamieniać Bitcoin na stablecoiny bez konieczności natychmiastowej zapłaty podatku od zysków kapitałowych. Jakie podatki od kryptowalut Francja wykluczyła? Trzy prop</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://beincrypto.com/france-2027-budget-crypto-tax-rules/">France Drops Controversial Crypto Tax Plans From Its 2027 Budget</a></span>
+        <span class="src"> (BeInCrypto EN · 2026-12-19)</span>
+        
+        <span class="article-sum">France has adopted its 2027 budget without several proposed crypto tax changes, easing concerns for investors holding digital assets and stablecoins across Europe. French crypto investors can still convert their Bitcoin into stablecoins without immediately paying capital gains tax. Which Crypto Taxes Did France Leave Out? Three proposals had raised concerns among French crypto investors ahead of t</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bithub.pl/inwestycje/nowe-technologie/matematyk-anthropica-przeprasza-za-nieczytelny-kod-petycja-przeciwko-niemu-ma-471-podpisow/">Matematyk Anthropica przeprasza za nieczytelny kod. Petycja przeciwko niemu ma 471 podpisów</a></span>
+        <span class="src"> (BitHub · 2026-12-19)</span>
+        
+        <span class="article-sum">Matematyk Anthropica przeprasza za 14,6 mln linijek kodu z zaszyfrowanymi nazwami. Tłumaczy, że Claude odmawiał mu pomocy przez blokady dotyczące kryptografii, a kluczowej definicji na razie nie pokaże. Pod listem wzywającym do bojkotu Alpögego jest już 471 podpisów. Artykuł Matematyk Anthropica przeprasza za nieczytelny kod. Petycja przeciwko niemu ma 471 podpisów pochodzi z serwisu BitHub.pl .</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://www.theblock.co/news/defi/2026-12-19-audited-defi-protocols-panoptic-and-evaa-lose-over-1-5-million-in-separate-exploits-456225">Audited DeFi protocols Panoptic and EVAA lose over $1.5 million in separate exploits</a></span>
+        <span class="src"> (The Block · 2026-12-19)</span>
+        
+        <span class="article-sum">The attacks show the limits of security audits in finding novel vulnerabilities in commonly-used decentralized finance protocols.</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bithub.pl/kryptowaluty/szwedzka-policja-ostrzega-ludzi-po-wycieku-z-ledgera-od-sierpnia-20-napadow-i-60-zatrzyman/">Szwedzka policja ostrzega ludzi po wycieku z Ledgera. Od sierpnia 20 napadów i 60 zatrzymań</a></span>
+        <span class="src"> (BitHub · 2026-12-19)</span>
+        
+        <span class="article-sum">Szwedzka policja pisze do osób, których dane wyciekły od Ledgera. Od sierpnia odnotowała około 20 napadów i prób napadów na posiadaczy kryptowalut i zatrzymała ponad 60 osób. Sprawdzamy, o jakie wycieki chodzi i jak duża jest skala takich ataków w Europie. Artykuł Szwedzka policja ostrzega ludzi po wycieku z Ledgera. Od sierpnia 20 napadów i 60 zatrzymań pochodzi z serwisu BitHub.pl .</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://pl.beincrypto.com/odplywy-xrp-etf-odbicie-cen/">Etyfy XRP notują najgorszy miesiąc. Czy cena spadnie niżej?</a></span>
+        <span class="src"> (BeInCrypto PL · 2026-12-19)</span>
+        
+        <span class="article-sum">Spotowe ETF-y XRP zanotowały najgorsze miesięczne odpływy w grudniu, mimo że token odbił w kierunku 0,80 USD 19 grudnia. Ta rozbieżność rodzi pytania o popyt instytucjonalny. Fundusze z USA przyciągnęły 1,75 mld USD od startu, ale ostatnie przepływy pokazują inny obraz. Dlaczego ETF-y XRP notują rekordowe odpływy? Dane SoSoValue pokazały brak napływów netto 18 grudnia, przedłużając serię trwającą </span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://cryptoslate.com/how-solana-lost-market-share-even-as-its-tokenized-stock-trading-grew-28-fold/">How Solana lost market share even as its tokenized stock trading grew 28-fold</a></span>
+        <span class="src"> (CryptoSlate · 2026-12-19)</span>
+        
+        <span class="article-sum">Solana led by holding addresses, while after-close Tesla and Nvidia quotes showed how the swap route varied by token and trade direction. Read the full story on CryptoSlate Understand the crypto stories that matter and what to watch next. Get The Catalyst in your inbox</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bithub.pl/kryptowaluty/bitcoin-47-tys-usd-fundusze-etf/">Bitcoin wraca w okolice 47 tys. USD. ETF-y straciły połowę aktywów</a></span>
+        <span class="src"> (BitHub · 2026-12-19)</span>
+        
+        <span class="article-sum">Bitcoin odbija dzięki likwidacji pozycji na spadki. Aktywa funduszy ETF spadły w 2026 roku do 52,5 mld USD, ale głównie przez tańszego bitcoina. Artykuł Bitcoin wraca w okolice 47 tys. USD. ETF-y straciły połowę aktywów pochodzi z serwisu BitHub.pl .</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bitcoinmagazine.com/videos/americas-energy-bottleneck-is-forcing-a-race-for-the-arctic">America’s Energy Bottleneck is Forcing a Race for the Arctic</a></span>
+        <span class="src"> (Bitcoin Magazine · 2026-12-19)</span>
+        
+        <span class="article-sum">▶ Bitcoin Magazine America’s Energy Bottleneck is Forcing a Race for the Arctic Bitzero CEO Mohammed Bakhashwain says America’s energy bottleneck is pushing data center demand north to Norway and Finland. He points to Texas pausing new grid connections and moratoriums in states like New York as key drivers of the shift. Bakhashwain says the Nordics win on stable grids, competitive power pricing, n</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://unchainedcrypto.com/qernel-ceo-says-post-quantum-encryption-is-really-post-ai-and-ai-could-break-it-too/">Qernel CEO Says ‘Post-Quantum’ Encryption Is Really ‘Post-AI,’ and AI Could Break It Too</a></span>
+        <span class="src"> (Unchained · 2026-12-19)</span>
+        
+        <span class="article-sum">Seun Omonije , founder and CEO of Qernel , a startup that helps companies move to new cryptography, argues that AI models are more likely than quantum computers to break today’s encryption, and that the schemes the industry is migrating to may not be safe from AI either. “The math that can be broken with a quantum computer can be broken with an AI model,” Omonije said on Unchained Premium , in an </span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://pl.beincrypto.com/marco-rubio-lepszy-prezydent-od-trumpa-dla-kryptowalut/">Czy Marco Rubio mógłby być lepszym prezydentem kryptowalutowym niż Trump w 2029 roku?</a></span>
+        <span class="src"> (BeInCrypto PL · 2026-12-19)</span>
+        
+        <span class="article-sum">Marco Rubio zajmuje pierwsze miejsce w wyścigu prezydenckim, do którego może nigdy nie wystartować. Najnowszy sondaż NBC N e ws daje Rubio i wiceprezydentowi JD Vance’owi po 32% wśród republikańskich respondentów. Darczyncy coraz mocniej naciskają, by Sekretarz Stanu wystartował w 2028 roku. Jednak Bloomberg poinformował w piątek, że Rubio raczej nie zamierza rywalizować ze swoim przyjacielem Vanc</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://bithub.pl/kryptowaluty/holandia-opodatkuje-papierowe-zyski-z-krypto-polak-19-dopiero-przy-sprzedazy/">Holandia opodatkuje papierowe zyski z krypto. Polak 19% dopiero przy sprzedaży</a></span>
+        <span class="src"> (BitHub · 2026-12-19)</span>
+        
+        <span class="article-sum">Holenderski Senat przyjął reformę box 3. Od 2029 roku Bitcoin trzymany w portfelu lub na giełdzie zostanie opodatkowany od rocznego wzrostu wartości, a ten sam Bitcoin w ETP dopiero przy sprzedaży. Artykuł Holandia opodatkuje papierowe zyski z krypto. Polak 19% dopiero przy sprzedaży pochodzi z serwisu BitHub.pl .</span>
+      </li>
+      
+    </ul>
+
+    
+    <h2>Cudze podsumowania okresu (źródła syntezy)</h2>
+    <p class="muted">Publiczne weekly/monthly wrap — krótki skrót tego, co podkreślali twórcy/portale.</p>
+    <ul>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMidkFVX3lxTFBiS1Jxa2hUQzdUdGhEbFU2ZkpHNkQ4VDF6SkNXTk13RjQ1Q24xbjhKSGFuM3Z0NVViLVVGeDJvWERfTk0yYktnRHhTRFIydlNhakRVR0RYZzN0UjlmTWFLeDdqWE9PSk02YkVGaHFwU2tXSGJYNEE?oc=5">Bitcoin rebounds, SEC clarifies DeFi rules, Bullish clears $4.2B deal | Weekly recap - Crypto News</a></span>
+        <span class="src"> (Crypto News · 2026-12-19)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Bitcoin rebounds, SEC clarifies DeFi rules, Bullish clears $4.2B deal | Weekly recap Crypto News…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMi1AFBVV95cUxOSjkxeVpGN2x0QWV2TFlQekRRa1U3MUVVVDRHRWQtM2c4WUVOSFZPNUx4N1FmczJ2RnJsSmRGb3h3SmptaFBVUlRsclpqNTVJcmc4TGItSDAzdnZ1MmJtb2hMYTVQRDYtM1F5akhFcjJrNnNBbTBEMXhEOVliaTRyVk9VWHE4eHl3X3FNYUQxNkVTbzFESko5RmdyZ2ttUFYwT2JGVXdmTXlkY3dCaTFhQWRGZ1A2ay1kaXFpVmVkTXlONnVPRWVrZERVVVBic2JNdDgwRg?oc=5">Weekly Recap: Strategy buys 500 Bitcoin and repurchases $211.8 million of STRC - TradingView</a></span>
+        <span class="src"> (TradingView · 2026-12-14)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Weekly Recap: Strategy buys 500 Bitcoin and repurchases $211.8 million of STRC TradingView…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMiygFBVV95cUxQMmNWbHpVX3NnYzVIWTYtamdHOEo5SF9peGhhVkFmSUZhX3pNLVp1c1NuN1Y4MW9KZFgtMUxHd0FlYzVIWU1zb1drVmxTMUFiZTZWSkhPTF94MTZNYmhPRmFLUkJVbVM4cUZ2N1VVbC0wb1RHbWM1aXZEOTFPdEgtNGJsUTdfaHhDN1MwbGR5Qk0tR3FNTVpqZmxOSktmMGd2d29Rc3FCdWYteFlQSS1tZGJZVDAybm5ib0FtbmhKS0dLTm16SlVJQ3BR?oc=5">Bitcoin Continues to Struggle at $45K, Altcoins Outperform, BOJ and ECB Hike Rates: Weekly Recap - CryptoRank</a></span>
+        <span class="src"> (CryptoRank · 2026-12-18)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Bitcoin Continues to Struggle at $45K, Altcoins Outperform, BOJ and ECB Hike Rates: Weekly Recap CryptoRank…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMinwFBVV95cUxQcjMxUjFUVlpVYVRWY0NYZDRsbzRMSVRHQU9xT2hPbUtfMG1rMjRfNTFzNkg4ZU5uMXc2Wi1VdDVMUFlWenJJc25USFAwNmo5UVBtaVM5ZzlkcGRNNk0xZnJlMzlPODk2RlRIY2gzX0NBVDhzMnRENzRjVW5Tb3JBZ0lMb0dDZU41a2E2MVpGcDRQdkQ4MzQzbnVHclYyVEU?oc=5">Week in review: Lutnick testifies, NYC takes on Amazon and fresh economic data - Yahoo Finance</a></span>
+        <span class="src"> (Yahoo Finance · 2026-12-19)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Week in review: Lutnick testifies, NYC takes on Amazon and fresh economic data Yahoo Finance…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMi6gFBVV95cUxOQlMtSE5sOUx0enJRWFJ0TEtZd0tWZE9Gczc1d1JEcnNSMlhKalFxMEFyQ2dxMXV2eGRUXzFGT3dfeWQ3UU9Ec2UzdEtPNUtSNHIzOUV0eV9IS1R5eWl0N2RlSXU2SDdZN0V3V0NqZ3lFb1paZkEtdDV4WWhsQlYyTXZsRjdWSnNpQWJQNF9nQ25QYXU2TVlYeUdGODNzdHZlSGpDOHlVUlYxdFZNMjlhZXpJMVl0YVhoTm5NU2RvMjhPWW5Qc2haa29hNlFvUHdKQ0FZblJRU2VMRHBiVWphRDFqbGlvUnhqd2c?oc=5">Weekly Recap: Empery Digital sells Bitcoin, clears debt and plans $65 million data-center stake - TradingView</a></span>
+        <span class="src"> (TradingView · 2026-12-14)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Weekly Recap: Empery Digital sells Bitcoin, clears debt and plans $65 million data-center stake TradingView…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMi4wFBVV95cUxNTWVnWHJMQk9uMDFpOXlENlBZMUZrUWF2T0tHQlQxZXJRSTFBbDNkTmlTTmd3X3ZReVNQcU85RW5ucXZ5VGVIRHV3a1UwTjBqSDNkX0pRZGZadHdBOG1NdTZfZ21RVTRVSEMtbkdwbG9hOERYdmNCZ3NEUkVMaWNuV0F1a3F1TGR3bEFhMlo5R0hPbjExQ01CMXVQeGZnYmxzTnNvSl9YcUQ2WHprai1JMWIyZFNwVmlzVFJsOXpTLVVXT2JzNmEzMkdBV1EwRHQ3UWllVEtsZ0RMS0RYZDQ4dEhxaw?oc=5">Weekly Recap: BitFuFu&#39;s Bitcoin holdings rise 23.9% and November mining output rises 16.8% - TradingView</a></span>
+        <span class="src"> (TradingView · 2026-12-14)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Weekly Recap: BitFuFu&#39;s Bitcoin holdings rise 23.9% and November mining output rises 16.8% TradingView…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMiwAFBVV95cUxOZ3hGYjlfX0lpekVEMHJzeUstMW9Vekp4X0ZhOFA0ek5JU2Y4MFNlYUVpU2hrS2VIT04wWmp3UE5RMmVrSW5Ta0t2alZWQ0NTYVlTLUIwamhCTXJld1dnQ3c2Zmw3akd4TEEyR1VWc0FxRkR2c2otTjZpYldadkptN1BoZE1DenowTFVfRll6Y0JZNUpubVRpbUdLWXIxalF0eExyOV9YVDNVaElJcHpFRGM3ZzBjRTRJX0kxWV9TeUE?oc=5">Weekly Recap: ASST buys 758 Bitcoin and sells 2,421,749 shares - TradingView</a></span>
+        <span class="src"> (TradingView · 2026-12-14)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Weekly Recap: ASST buys 758 Bitcoin and sells 2,421,749 shares TradingView…</span>
+      </li>
+      
+      <li>
+        <span class="article-title"><a href="https://news.google.com/rss/articles/CBMiiwFBVV95cUxNN0RLY0F4cE1pdzRGMjNfNW5xQ0dlV3B1dE9BdFgwVVpYQnFJODdqQzdOYjdPb3F6RkQ3N0V1YTN0ZjJLOUF2QmptYzJ6STI1Nmhtd2ZMWEZ4VUYxaURvTmU3eTZDSExfaW0zWHZsak5rN3N6R0VEYmpKUUdFY2I2WEk1NzhvenBYOU13?oc=5">Weekly Market Review: 14 to 18 December - Buttondown</a></span>
+        <span class="src"> (Buttondown · 2026-12-19)</span>
+        <span class="article-sum"><b>Co podkreślali:</b> Weekly Market Review: 14 to 18 December Buttondown…</span>
+      </li>
+      
+    </ul>
+    
+
+    
+    <h2>Tematy dyskusji w okresie</h2>
+    <p><span class="pill">Wyciek danych klientów Ledgera i ostrzeżenia szwedzkiej policji przed napadami na posiadaczy krypto</span><span class="pill">Wiralowe nagranie z więzienia Do Kwona i spekulacje o preferencyjnym traktowaniu skazanego</span><span class="pill">Regulacje w Dubaju: lic</span></p>
+    
+    
+
+    <h2>Źródła</h2>
+    <ul class="src">
+      <li>CoinGecko (BTC/ETH + top 10 / OHLC okresu), NBP, alternative.me, mempool.space, Yahoo (^TNX)</li>
+      <li>XOOMAR ETF flows (+ fallback Farside), CryptoDataAPI exchange netflow</li>
+      <li>RSS krypto (PL/EN, filtr świeżości + tematu), BitcoinTalk, TradingView, Google News (wydarzenia + cudze wrapy okresu)</li>
+    </ul>
+  </div>
+
+  <script>
+    function bootTv(containerId, symbol) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (typeof TradingView === 'undefined') {
+        el.innerHTML = '<p class="muted" style="padding:12px">Widget TradingView niedostępny w tej przeglądarce — użyj przycisku poniżej.</p>';
+        return;
+      }
+      new TradingView.widget({
+        container_id: containerId,
+        symbol: symbol,
+        interval: 'D',
+        timezone: 'Europe/Warsaw',
+        theme: 'light',
+        style: '1',
+        locale: 'pl',
+        toolbar_bg: '#f6f4ef',
+        enable_publishing: false,
+        allow_symbol_change: true,
+        hide_side_toolbar: false,
+        studies: ['MASimple@tv-basicstudies', 'RSI@tv-basicstudies'],
+        width: '100%',
+        height: 520
+      });
+    }
+    (function loadTv() {
+      const s = document.createElement('script');
+      s.src = 'https://s3.tradingview.com/tv.js';
+      s.onload = function () {
+        bootTv('tv-widget', 'BITSTAMP:BTCUSD');
+        bootTv('tv-widget-eth', 'BITSTAMP:ETHUSD');
+      };
+      s.onerror = function () {
+        bootTv('tv-widget', 'BITSTAMP:BTCUSD');
+        bootTv('tv-widget-eth', 'BITSTAMP:ETHUSD');
+      };
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>
